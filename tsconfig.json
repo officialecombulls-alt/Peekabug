@@ -1,0 +1,24 @@
+{
+  "include": ["env.d.ts", "server.ts", "app/**/*.ts", "app/**/*.tsx", "vite.config.ts", "react-router.config.ts", ".react-router/types/**/*"],
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": ["@shopify/oxygen-workers-types", "vite/client", "node"],
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "jsx": "react-jsx",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "target": "ES2022",
+    "strict": true,
+    "allowJs": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "rootDirs": [".", "./.react-router/types"],
+    "baseUrl": ".",
+    "paths": { "~/*": ["app/*"] },
+    "plugins": [{ "name": "@shopify/hydrogen/ts-plugin" }]
+  }
+}

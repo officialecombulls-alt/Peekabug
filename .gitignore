@@ -1,0 +1,11 @@
+node_modules
+/.cache
+/dist
+/.react-router
+/.mf
+.env
+.env.*
+!.env.example
+.shopify
+*-graphql-env.d.ts
+.DS_Store
