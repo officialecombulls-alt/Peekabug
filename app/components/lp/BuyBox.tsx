@@ -1,0 +1,220 @@
+import { useEffect, useState } from "react";
+
+import { BRAND } from "~/lib/brand";
+import { RETURN_DAYS, SALE_NAME, SHIPPING } from "~/lib/lp-config";
+import { formatMoney } from "~/lib/money";
+
+import type { BundleOffer } from "./bundles";
+import { CountdownText, useSaleActive } from "./Countdown";
+import { RatingLink, type ReviewSummary } from "./Reviews";
+import type { CartableVariant } from "./useBundleCart";
+
+const TruckIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" />
+    <circle cx="7" cy="17.5" r="1.8" />
+    <circle cx="17.5" cy="17.5" r="1.8" />
+  </svg>
+);
+
+/** "Fri, 4th Dec": the delivery date, computed in the visitor's browser after mount. */
+function useReceiveBy(days: number) {
+  const [label, setLabel] = useState<string | null>(null);
+  useEffect(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    const n = date.getDate();
+    const suffix = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+    const weekday = date.toLocaleDateString("en-US", { weekday: "short" });
+    const month = date.toLocaleDateString("en-US", { month: "short" });
+    setLabel(`${weekday}, ${n}${suffix} ${month}`);
+  }, [days]);
+  return label;
+}
+
+type BuyBoxProps = {
+  productTitle: string;
+  rating: ReviewSummary | null;
+  offers: BundleOffer[];
+  selected: BundleOffer | undefined;
+  onSelect: (quantity: number) => void;
+  addon: CartableVariant | null;
+  addonChecked: boolean;
+  onAddonChange: (checked: boolean) => void;
+  onBuy: () => void;
+  busy: boolean;
+  error: string | null;
+  available: boolean;
+};
+
+export function BuyBox({
+  productTitle,
+  rating,
+  offers,
+  selected,
+  onSelect,
+  addon,
+  addonChecked,
+  onAddonChange,
+  onBuy,
+  busy,
+  error,
+  available,
+}: BuyBoxProps) {
+  const saleActive = useSaleActive();
+  const receiveBy = useReceiveBy(SHIPPING.deliveryDays);
+  const addonTotal = addon && addonChecked && selected ? Number(addon.price.amount) * selected.quantity : 0;
+  const total = selected ? selected.total + addonTotal : 0;
+
+  return (
+    <div className="buy">
+      {/* The product name is the page's one H1 (SEO); the headline keeps the design's H1 look. */}
+      <h1 className="name">{productTitle} · Ages 3–12</h1>
+      <RatingLink summary={rating} />
+      <p className="headline">The screen that sends kids outside.</p>
+      <p className="sub">
+        A snake camera made for small hands. Kids slide the bendy, lit-up tip into tree holes, ant tunnels and ponds,
+        and see who lives there, live on screen. You&apos;ll hear &ldquo;Come look!&rdquo; all afternoon.
+      </p>
+      <ul className="ticks">
+        <li>
+          <span>
+            <b>Swaps tablet time for backyard time.</b> Nothing to watch unless they go find it
+          </span>
+        </li>
+        <li>
+          <span>
+            <b>Real science, no worksheet.</b> They look, guess and check on their own
+          </span>
+        </li>
+        <li>
+          <span>
+            <b>Sees where microscopes can&apos;t:</b> inside holes, under rocks, underwater
+          </span>
+        </li>
+        <li>
+          <span>
+            <b>Keeps every find.</b> One-button photos &amp; video to show the family
+          </span>
+        </li>
+      </ul>
+
+      <div className="bundle-title">{saleActive ? `${SALE_NAME} bundles: buy more, save more` : "Bundle & save: buy more, save more"}</div>
+      {saleActive ? (
+        <p className="sale-clock">
+          Sale ends in <CountdownText fallback="a few days" />
+        </p>
+      ) : null}
+      <div className="bundles" role="radiogroup" aria-label="Choose a bundle">
+        {offers.map((offer) => {
+          const on = offer.quantity === selected?.quantity;
+          return (
+            <label key={offer.quantity} className={on ? "bundle on" : "bundle"}>
+              {offer.flag ? <span className="flag">{offer.flag}</span> : null}
+              <input type="radio" name="bundle" value={offer.quantity} checked={on} onChange={() => onSelect(offer.quantity)} />
+              <span className="dot" />
+              <span>
+                <span className="t">{offer.title}</span>
+                {offer.savePercent ? <span className="save">SAVE {offer.savePercent}%</span> : null}
+                <br />
+                <span className="s">
+                  {offer.quantity > 1 ? `${formatMoney(offer.each, offer.currencyCode)} each` : offer.subtitle}
+                </span>
+              </span>
+              <span className="p">
+                <b>{formatMoney(offer.total, offer.currencyCode)}</b>
+                {offer.wasTotal ? <s>{formatMoney(offer.wasTotal, offer.currencyCode)}</s> : null}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+
+      {addon ? (
+        <label className="addon">
+          <input type="checkbox" checked={addonChecked} onChange={(event) => onAddonChange(event.target.checked)} />
+          <span>
+            <b>
+              Add a 32GB microSD card +{formatMoney(addon.price.amount, addon.price.currencyCode)}
+              {selected && selected.quantity > 1 ? " each" : ""}
+            </b>
+            <small>Saves their photos &amp; videos. Not included in the box.</small>
+          </span>
+        </label>
+      ) : null}
+
+      <div className="eta">
+        <TruckIcon />
+        <span>{receiveBy ? <>Order now, receive by <b>{receiveBy}</b></> : <>Ships fast from our warehouse</>}</span>
+      </div>
+      <button type="button" className="btn btn-buy" id="atc" onClick={onBuy} disabled={!available || busy}>
+        {available ? (
+          <span>Add to cart{selected ? ` · ${formatMoney(total, selected.currencyCode)}` : ""}</span>
+        ) : (
+          <span>Sold out</span>
+        )}
+      </button>
+      {error ? (
+        <p className="buy-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <div className="assure">
+        <span>
+          <TruckIcon />
+          {SHIPPING.freeShipping ? "Free shipping" : "Fast shipping"}
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3v6c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          {RETURN_DAYS}-day money-back
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          </svg>
+          Secure checkout
+        </span>
+      </div>
+
+      <details className="acc">
+        <summary>How does it work?</summary>
+        <div className="in">
+          Switch it on and the screen shows live video straight away. Bend the cable into any hole or puddle, tap the
+          light button to brighten dark spots, and press once to take a photo or video. No app, no Wi-Fi, no phone
+          needed.
+        </div>
+      </details>
+      <details className="acc">
+        <summary>What age is it best for?</summary>
+        <div className="in">
+          Made for ages 3–12. Under-5s usually need a grown-up to help aim the cable at first. Older kids run their own
+          expeditions and love filming what they find.
+        </div>
+      </details>
+      <details className="acc">
+        <summary>What&apos;s in the box?</summary>
+        <div className="in">
+          <ul>
+            <li>{BRAND.name} Snake Cam (2.4&quot; screen, 31&quot; bendy cable)</li>
+            <li>USB-C charging cable</li>
+            <li>Instruction manual</li>
+          </ul>
+          <p className="in-note">
+            microSD card sold separately.{addon ? " Add one above to save photos and videos." : ""}
+          </p>
+        </div>
+      </details>
+    </div>
+  );
+}
+
+/** Highest bundle saving, from Shopify prices (no hard-coded percentage). */
+export function maxSavePercent(offers: BundleOffer[]) {
+  return offers.reduce<number | null>((best, offer) => (offer.savePercent && offer.savePercent > (best ?? 0) ? offer.savePercent : best), null);
+}
+

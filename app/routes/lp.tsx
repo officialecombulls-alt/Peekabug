@@ -1,0 +1,400 @@
+import { AnalyticsEvent, gql } from "@shopify/hydrogen";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouteLoaderData } from "react-router";
+
+import { bundleOffers, type LpVariant } from "~/components/lp/bundles";
+import { BuyBox, maxSavePercent } from "~/components/lp/BuyBox";
+import { SaleContext } from "~/components/lp/Countdown";
+import { Gallery } from "~/components/lp/Gallery";
+import type { LpImage } from "~/components/lp/LpArt";
+import { LpFooter } from "~/components/lp/LpFooter";
+import { LpAnnouncement, LpHeader } from "~/components/lp/LpHeader";
+import { parseReviews, reviewSummary, Reviews } from "~/components/lp/Reviews";
+import {
+  Benefits,
+  Compare,
+  ExplorersCode,
+  Faq,
+  Final,
+  Gift,
+  Guarantee,
+  How,
+  type LpVideo,
+  Marquee,
+  Specs,
+  StickyBar,
+  Videos,
+  Where,
+} from "~/components/lp/Sections";
+import { type CartableVariant, useBundleCart } from "~/components/lp/useBundleCart";
+import { BUNDLE_TIERS, DEFAULT_BUNDLE_QUANTITY, SALE_END } from "~/lib/lp-config";
+import { trackMetaAddToCart } from "~/lib/meta-pixel";
+import { formatMoney } from "~/lib/money";
+import { productPageMeta } from "~/lib/seo";
+import { storefrontClientContext } from "~/lib/storefront";
+import type { loader as rootLoader } from "~/root";
+
+import type { Route } from "./+types/lp";
+
+/**
+ * Product, section images and reviews in one Storefront API query. Section
+ * images are product metafields (namespace "custom"); each one is read both as
+ * a single file and as a list, so either metafield type works in admin.
+ */
+const LP_PRODUCT_QUERY = gql(`
+  query SnakeCamProduct($handle: String!) {
+    product(handle: $handle) {
+      id
+      handle
+      title
+      description
+      vendor
+      seo {
+        title
+        description
+      }
+      images(first: 10) {
+        nodes {
+          url
+          altText
+          width
+          height
+        }
+      }
+      cutout: metafield(namespace: "custom", key: "lp_cutout") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+      videos: metafield(namespace: "custom", key: "lp_videos") {
+        reference {
+          ... on Video {
+            id
+            alt
+            sources {
+              url
+              mimeType
+            }
+            previewImage {
+              url
+            }
+          }
+        }
+        references(first: 6) {
+          nodes {
+            ... on Video {
+              id
+              alt
+              sources {
+                url
+                mimeType
+              }
+              previewImage {
+                url
+              }
+            }
+          }
+        }
+      }
+      whereImages: metafield(namespace: "custom", key: "lp_where_images") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+        references(first: 6) {
+          nodes {
+            ... on MediaImage {
+              image {
+                url
+                altText
+                width
+                height
+              }
+            }
+          }
+        }
+      }
+      giftImage: metafield(namespace: "custom", key: "lp_gift_image") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+      specImages: metafield(namespace: "custom", key: "lp_spec_images") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+        references(first: 8) {
+          nodes {
+            ... on MediaImage {
+              image {
+                url
+                altText
+                width
+                height
+              }
+            }
+          }
+        }
+      }
+      boxImage: metafield(namespace: "custom", key: "lp_box_image") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+      priceRange {
+        minVariantPrice {
+          amount
+          currencyCode
+        }
+      }
+      variants(first: 10) {
+        nodes {
+          id
+          title
+          sku
+          availableForSale
+          price {
+            amount
+            currencyCode
+          }
+          compareAtPrice {
+            amount
+            currencyCode
+          }
+          image {
+            url
+            altText
+            width
+            height
+          }
+        }
+      }
+    }
+    # Customer reviews: "Review" metaobject entries in Shopify admin.
+    reviews: metaobjects(type: "review", first: 100) {
+      nodes {
+        id
+        updatedAt
+        fields {
+          key
+          value
+          reference {
+            ... on MediaImage {
+              image {
+                url
+                altText
+                width
+                height
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+type Ref = unknown;
+
+/** The image of a file metafield reference; anything that isn't an image counts as empty. */
+function refImage(reference: Ref): LpImage {
+  return reference && typeof reference === "object" && "image" in reference
+    ? (reference as { image: LpImage }).image
+    : null;
+}
+
+type FileField = { reference?: Ref; references?: { nodes: Ref[] } | null } | null | undefined;
+
+/** Images of a file metafield, whether it is "List of files" or "One file". */
+function fieldImages(field: FileField): LpImage[] {
+  if (field?.references) return field.references.nodes.map(refImage);
+  return field?.reference ? [refImage(field.reference)] : [];
+}
+
+function fieldVideos(field: FileField): LpVideo[] {
+  const nodes = field?.references ? field.references.nodes : field?.reference ? [field.reference] : [];
+  return nodes.filter((node): node is LpVideo =>
+    Boolean(node && typeof node === "object" && "sources" in node && Array.isArray((node as LpVideo).sources)),
+  );
+}
+
+const FALLBACK_DESCRIPTION =
+  "A kid-sized snake camera with a bendy 31-inch cable, 8 LED lights and a waterproof tip. Kids peek inside tree holes, ant tunnels and ponds and see what lives there, live on screen.";
+
+export function meta({ data }: Route.MetaArgs) {
+  if (!data?.product) return [{ title: "Snake Cam" }];
+  return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
+}
+
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const handle = params.handle;
+  if (!handle) throw new Response("Not Found", { status: 404 });
+
+  const { data, errors } = await context.get(storefrontClientContext).graphql(LP_PRODUCT_QUERY, {
+    variables: { handle },
+  });
+  if (errors?.length) console.error(`Product page query failed: ${errors.map((e) => e.message).join("\n")}`);
+  if (!data?.product) throw new Response("Not Found", { status: 404 });
+
+  return {
+    product: data.product,
+    reviews: parseReviews(data.reviews?.nodes ?? []),
+    saleActive: Date.now() < SALE_END,
+  };
+}
+
+type LpProduct = Route.ComponentProps["loaderData"]["product"];
+
+/** Same PRODUCT_VIEWED payload a product page publishes, for Shopify analytics and the pixel. */
+function ProductViewedTracker({ product }: { product: LpProduct }) {
+  useEffect(() => {
+    const variant = product.variants.nodes.find((node) => node.availableForSale) ?? product.variants.nodes[0];
+    window.Shopify?.analytics?.publish(AnalyticsEvent.PRODUCT_VIEWED, {
+      products: [
+        {
+          id: product.id,
+          title: product.title,
+          price: variant?.price ?? product.priceRange.minVariantPrice,
+          vendor: product.vendor ?? "",
+          variantId: variant?.id ?? product.id,
+          variantTitle: variant?.title ?? product.title,
+          quantity: 1,
+          sku: variant?.sku ?? undefined,
+        },
+      ],
+    });
+  }, [product]);
+  return null;
+}
+
+function scrollToBundles(event?: React.MouseEvent) {
+  event?.preventDefault();
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelector(".bundles")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  const button = document.getElementById("atc");
+  window.setTimeout(() => {
+    button?.classList.remove("flash");
+    void button?.offsetWidth;
+    button?.classList.add("flash");
+  }, 600);
+}
+
+export default function ProductPage({ loaderData }: Route.ComponentProps) {
+  const { product, reviews, saleActive } = loaderData;
+  const addon = useRouteLoaderData<typeof rootLoader>("root")?.addon ?? null;
+
+  const variantNode = product.variants.nodes.find((node) => node.availableForSale) ?? product.variants.nodes[0];
+  const variant: LpVariant | undefined = variantNode
+    ? { id: variantNode.id, title: variantNode.title, price: variantNode.price, compareAtPrice: variantNode.compareAtPrice }
+    : undefined;
+  const camera: CartableVariant | null = variantNode
+    ? {
+        id: variantNode.id,
+        title: variantNode.title,
+        price: variantNode.price,
+        image: variantNode.image ?? product.images.nodes[0] ?? null,
+        product: { id: product.id, title: product.title, handle: product.handle, vendor: product.vendor },
+      }
+    : null;
+
+  const offers = useMemo(() => (variant ? bundleOffers(BUNDLE_TIERS, variant) : []), [variant?.id, variant?.price.amount, variant?.compareAtPrice?.amount]);
+  const maxSave = maxSavePercent(offers);
+  const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
+  const [addonChecked, setAddonChecked] = useState(false);
+  const selected = offers.find((offer) => offer.quantity === quantity) ?? offers[0];
+
+  const { addBundle, busy, error } = useBundleCart();
+  const buy = useCallback(() => {
+    if (!camera || !selected) return;
+    trackMetaAddToCart({
+      variantId: camera.id,
+      title: product.title,
+      quantity: selected.quantity,
+      value: selected.total,
+      currency: selected.currencyCode,
+    });
+    void addBundle(camera, selected.quantity, addonChecked ? addon : null);
+  }, [camera, selected, addonChecked, addon, addBundle, product.title]);
+
+  const cutout = refImage(product.cutout?.reference);
+  const productShot = cutout ?? product.images.nodes[0] ?? null;
+  const videos = fieldVideos(product.videos);
+
+  return (
+    <SaleContext.Provider value={saleActive}>
+      <div className="lp">
+        <ProductViewedTracker product={product} />
+        <LpAnnouncement maxSavePercent={maxSave} />
+        <LpHeader sections={{ videos: videos.length > 0, reviews: reviews.length > 0 }} />
+        <main id="main-content" tabIndex={-1}>
+          <section className="wrap hero" id="buy">
+            <Gallery cutout={cutout} images={product.images.nodes} title={product.title} />
+            <BuyBox
+              productTitle={product.title}
+              rating={reviewSummary(reviews)}
+              offers={offers}
+              selected={selected}
+              onSelect={setQuantity}
+              addon={addon}
+              addonChecked={addonChecked}
+              onAddonChange={setAddonChecked}
+              onBuy={buy}
+              busy={busy}
+              error={error}
+              available={Boolean(variantNode?.availableForSale)}
+            />
+          </section>
+          <Marquee />
+          <Videos videos={videos} />
+          <Compare productImage={productShot} />
+          <Where images={fieldImages(product.whereImages)} />
+          <Benefits />
+          <How />
+          <Gift image={refImage(product.giftImage?.reference)} maxSave={maxSave} onShop={scrollToBundles} />
+          <Specs images={fieldImages(product.specImages)} boxImage={refImage(product.boxImage?.reference)} />
+          <ExplorersCode />
+          <Reviews reviews={reviews} />
+          <Guarantee />
+          <Faq addonPrice={addon ? formatMoney(addon.price.amount, addon.price.currencyCode) : null} />
+          <Final productImage={productShot} maxSave={maxSave} onShop={scrollToBundles} />
+        </main>
+        <LpFooter />
+        <StickyBar productImage={productShot} maxSave={maxSave} onShop={scrollToBundles} />
+      </div>
+    </SaleContext.Provider>
+  );
+}

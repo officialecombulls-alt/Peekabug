@@ -1,0 +1,88 @@
+/**
+ * Product page settings that are not Shopify data.
+ * Prices, compare-at prices, variants and images always come from the Storefront API.
+ */
+
+/** Handle of the Snake Cam product in Shopify (Products → the product → URL handle). TODO: confirm. */
+export const LP_PRODUCT_HANDLE = "snake-cam";
+
+/**
+ * Handle of the optional 32GB microSD card product, offered as an add-on under the
+ * bundles. When the store has no product with this handle the add-on is hidden.
+ */
+export const ADDON_PRODUCT_HANDLE = "microsd-card-32gb";
+
+/** While true, the homepage (/) redirects to the product page. */
+export const HOME_IS_PRODUCT_PAGE: boolean = true;
+
+/** Temporary (302) redirect to the product page. The query string keeps utm_*, fbclid and gclid. */
+export function redirectToProductPage(request: Request) {
+  const { search } = new URL(request.url);
+  return new Response(null, { status: 302, headers: { Location: `/lp/${LP_PRODUCT_HANDLE}${search}` } });
+}
+
+/**
+ * Cyber Week sale end: Tue Dec 1, 2026, 11:59:59 pm US Eastern (05:00 UTC Dec 2).
+ * After it, the page drops all sale wording by itself. End or extend the Shopify
+ * automatic discounts and compare-at prices at the same time.
+ */
+export const SALE_END = new Date("2026-12-02T04:59:59Z").getTime();
+export const SALE_NAME = "Cyber Week";
+
+/** Money-back window in days. Must match the guarantee card and the refund policy. */
+export const RETURN_DAYS = 30;
+
+/**
+ * Shipping promise. Must match Settings → Shipping and delivery, the shipping
+ * policy and the FAQ. `freeShipping: true` only when every order ships for $0.
+ */
+export const SHIPPING = {
+  freeShipping: true,
+  /** Days from order to delivery, for "Order now, receive by <date>". TODO: confirm against real delivery times. */
+  deliveryDays: 4,
+  /** ISO country code where the free rate applies (structured data). */
+  country: "US",
+  /** FAQ answer for "When will it arrive?". Empty hides the question. TODO: fill from shipping settings. */
+  faqAnswer: "",
+};
+
+export type BundleTier = {
+  quantity: number;
+  title: string;
+  subtitle: string;
+  /** Small tag above the card, e.g. "Best value". */
+  flag?: string;
+  /** Percent off each camera. Display only: Shopify charges it through an automatic discount. */
+  discountPercent: number;
+};
+
+/**
+ * Bundle picker. Each camera costs the variant's Storefront API price.
+ *
+ * `discountPercent` only DISPLAYS the saving. Shopify applies it at checkout
+ * through automatic discounts, which must match exactly:
+ *   Discounts → Create discount → Amount off products → Automatic discount,
+ *   Percentage, applies to the Snake Cam product, minimum quantity of items:
+ *     • "Bundle: 2 Snake Cams" → 10%, minimum quantity 2
+ *     • "Bundle: 3 Snake Cams" → 15%, minimum quantity 3
+ * Change an amount here and you must change the Shopify discount too.
+ */
+export const BUNDLE_TIERS: BundleTier[] = [
+  { quantity: 1, title: "1 Snake Cam", subtitle: "For one explorer", discountPercent: 0 },
+  { quantity: 2, title: "2 Snake Cams", subtitle: "For siblings or a gift", flag: "Sibling pack", discountPercent: 10 },
+  { quantity: 3, title: "3 Snake Cams", subtitle: "Lowest price per camera", flag: "Best value", discountPercent: 15 },
+];
+
+/** Tier selected when the page loads. */
+export const DEFAULT_BUNDLE_QUANTITY = 2;
+
+/** Short claims in the scrolling strip under the hero. */
+export const MARQUEE = [
+  "Ages 3–12",
+  "No app or Wi-Fi",
+  "Waterproof camera tip",
+  "8 LED lights",
+  "Photos & video",
+  "USB-C rechargeable",
+  `${RETURN_DAYS}-day money-back`,
+];
