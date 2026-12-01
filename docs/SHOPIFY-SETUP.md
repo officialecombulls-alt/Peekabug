@@ -23,7 +23,7 @@ What needs a code change: layout, page copy, new sections, renamed fields, bundl
 4. **Price** and **Compare-at price.** Every "was" price and "SAVE %" on the page is computed from these.
 5. **Shipping:** tick **This is a physical product** and enter the **packaged weight**.
 6. **Search engine listing → Edit:** page title (≤ 60 characters), meta description (≤ 155), and
-   **URL handle = `snake-cam`** (must equal `LP_PRODUCT_HANDLE` in `app/lib/lp-config.ts`).
+   **URL handle = `pekkabug`** (must equal `LP_PRODUCT_HANDLE` in `app/lib/lp-config.ts`).
 7. **Status: Active**, and the **Hydrogen** sales channel ticked.
 
 ## 3. microSD card add-on (optional)

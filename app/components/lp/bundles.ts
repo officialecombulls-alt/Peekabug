@@ -20,21 +20,26 @@ export type BundleOffer = BundleTier & {
 
 /**
  * Display prices per tier from the variant's Storefront API price and compare-at
- * price. Shopify's automatic discounts charge the same amounts at checkout.
+ * price. Matches what Shopify's percentage automatic discounts charge: the discount
+ * is taken per unit and rounded down to the cent ($49.99 at 10% off = $45.00 each).
+ * Checked against the live cart: 2 → $90.00, 3 → $127.50.
  */
 export function bundleOffers(tiers: BundleTier[], variant: LpVariant): BundleOffer[] {
-  const price = Number.parseFloat(variant.price.amount);
+  const priceCents = Math.round(Number.parseFloat(variant.price.amount) * 100);
+  const price = priceCents / 100;
   const compareAt = variant.compareAtPrice ? Number.parseFloat(variant.compareAtPrice.amount) : null;
   const regular = compareAt && compareAt > price ? compareAt : price;
   return tiers.map((tier) => {
-    const each = Math.round(price * (1 - tier.discountPercent / 100) * 100) / 100;
+    const discountCents = Math.floor((priceCents * tier.discountPercent) / 100 + 1e-9);
+    const eachCents = priceCents - discountCents;
+    const each = eachCents / 100;
     const saving = regular - each;
     return {
       ...tier,
       each,
       wasTotal: saving > 0.004 ? regular * tier.quantity : null,
       savePercent: saving > 0.004 ? Math.round((saving / regular) * 100) : null,
-      total: Math.round(each * tier.quantity * 100) / 100,
+      total: (eachCents * tier.quantity) / 100,
       currencyCode: variant.price.currencyCode,
     };
   });

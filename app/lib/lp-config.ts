@@ -3,8 +3,8 @@
  * Prices, compare-at prices, variants and images always come from the Storefront API.
  */
 
-/** Handle of the Snake Cam product in Shopify (Products → the product → URL handle). TODO: confirm. */
-export const LP_PRODUCT_HANDLE = "snake-cam";
+/** Handle of the Snake Cam product in Shopify (Products → the product → URL handle). */
+export const LP_PRODUCT_HANDLE = "pekkabug";
 
 /**
  * Handle of the optional 32GB microSD card product, offered as an add-on under the
