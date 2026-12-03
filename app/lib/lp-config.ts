@@ -96,3 +96,10 @@ export const MARQUEE = [
  * with the product's real average and review count, or set it to null.
  */
 export const HERO_RATING: { average: number; count: number } | null = { average: 4.7, count: 1970 };
+
+/**
+ * While true, the buy button puts the selected bundle (and add-on) in the cart and
+ * goes straight to Shopify checkout. Set to false to open the cart drawer instead.
+ * The cart itself (drawer, /cart page, header cart button) works either way.
+ */
+export const BUY_BUTTON_GOES_TO_CHECKOUT: boolean = true;

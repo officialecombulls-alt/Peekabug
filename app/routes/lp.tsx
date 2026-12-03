@@ -355,7 +355,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
       value: selected.total,
       currency: selected.currencyCode,
     });
-    void addBundle(camera, selected.quantity, addonChecked ? addon : null);
+    void addBundle(camera, selected.quantity, addonChecked ? addon : null, addon);
   }, [camera, selected, addonChecked, addon, addBundle, product.title]);
 
   const cutout = refImage(product.cutout?.reference);
