@@ -73,7 +73,7 @@ Name "Review", **type `review`** → fields:
 | Photo | `photo` | File · One · Images | No |
 | Verified buyer | `verified` or `verified_buyer` | True or false | No |
 | Date | `date` | Date | No |
-| Store reply | `reply` | Multi-line text | No |
+| Store reply | `reply` or `store_reply` | Multi-line text | No |
 
 Turn **Storefronts** access on and **Active-draft status** on. Save.
 
