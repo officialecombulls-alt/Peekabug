@@ -361,6 +361,8 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const cutout = refImage(product.cutout?.reference);
   const productShot = cutout ?? product.images.nodes[0] ?? null;
   const videos = fieldVideos(product.videos);
+  /** One rating for the hero line and the reviews summary, so they always match. */
+  const rating = HERO_RATING ?? reviewSummary(reviews);
 
   return (
     <SaleContext.Provider value={saleActive}>
@@ -373,7 +375,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             <Gallery cutout={cutout} images={product.images.nodes} title={product.title} />
             <BuyBox
               productTitle={product.title}
-              rating={HERO_RATING ?? reviewSummary(reviews)}
+              rating={rating}
               ratingLinked
               offers={offers}
               selected={selected}
@@ -399,7 +401,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             boxImage={refImage(product.boxImage?.reference) ?? LP_BOX_IMAGE}
           />
           <ExplorersCode />
-          <Reviews reviews={reviews} productTitle={product.title} />
+          <Reviews reviews={reviews} productTitle={product.title} summary={rating} />
           <Guarantee />
           <Faq addonPrice={addon ? formatMoney(addon.price.amount, addon.price.currencyCode) : null} />
           <Final productImage={cutout ?? LP_PRODUCT_CUTOUT} maxSave={maxSave} onShop={scrollToBundles} />

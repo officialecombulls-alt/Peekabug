@@ -71,7 +71,7 @@ Name "Review", **type `review`** → fields:
 | Review | `review` | Multi-line text | Yes |
 | Title | `title` | Single line text | No |
 | Photo | `photo` | File · One · Images | No |
-| Verified buyer | `verified` | True or false | No |
+| Verified buyer | `verified` or `verified_buyer` | True or false | No |
 | Date | `date` | Date | No |
 | Store reply | `reply` | Multi-line text | No |
 
@@ -82,8 +82,9 @@ Only real customer reviews. The reviews section is always on the page; with no e
 "No reviews yet", and each Active entry appears there as soon as it is saved.
 
 The star rating above the hero headline comes from `HERO_RATING` in `app/lib/lp-config.ts`
-(currently `null`, so it shows the average and count of these Review entries, and nothing
-while there are none). Only set fixed numbers there if they are the product's real rating.
+also sets the reviews section's summary, so the two always match. It is currently a **test
+value (4.7 / 1,970)** for the pre-launch store: before the store opens to shoppers, set it to
+the real average and count, or to `null` to calculate both from these Review entries.
 
 ## 6. Bundle discounts (must match `BUNDLE_TIERS`)
 **Discounts → Create discount → Amount off products → Method: Automatic discount.** Create two:
