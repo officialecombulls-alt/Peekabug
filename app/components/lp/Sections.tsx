@@ -152,7 +152,9 @@ export function Compare({ productImage }: { productImage: LpImage }) {
             <div className="c hd lbl" role="columnheader" />
             <div className="c hd us" role="columnheader">
               {productImage?.url ? (
-                <img src={shopifyImageUrl(productImage.url, { width: 400 })} alt={productImage.altText || `${BRAND.name} PekkaBug`} loading="lazy" />
+                <span className="vs-pic">
+                  <img src={shopifyImageUrl(productImage.url, { width: 400 })} alt={productImage.altText || `${BRAND.name} PekkaBug`} loading="lazy" />
+                </span>
               ) : null}
               PekkaBug
             </div>
