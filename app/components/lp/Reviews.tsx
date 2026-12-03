@@ -7,7 +7,8 @@ import type { LpImage } from "./LpArt";
 
 /**
  * Customer reviews, stored in Shopify admin as "Review" metaobject entries
- * (Content → Metaobjects → Review). With no reviews the section is hidden.
+ * (Content → Metaobjects → Review). The section is always on the page; with no
+ * entries it shows an empty state.
  */
 export type Review = {
   id: string;
@@ -166,7 +167,6 @@ export function Reviews({ reviews, productTitle }: { reviews: Review[]; productT
   const [sort, setSort] = useState<SortKey>("recent");
   const [shown, setShown] = useState(PAGE_SIZE);
 
-  const hasMedia = reviews.some((review) => review.photo?.url);
   const list = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const filtered = reviews.filter(
@@ -182,8 +182,6 @@ export function Reviews({ reviews, productTitle }: { reviews: Review[]; productT
   }, [reviews, query, stars, mediaOnly, sort]);
 
   const summary = reviewSummary(reviews);
-  if (!summary) return null;
-
   const resetPaging = () => setShown(PAGE_SIZE);
   const filtering = Boolean(query.trim() || stars || mediaOnly);
 
@@ -195,11 +193,13 @@ export function Reviews({ reviews, productTitle }: { reviews: Review[]; productT
           <h2>Customer reviews</h2>
         </div>
         <div className="rv-sum">
-          <span className="rv-big">{summary.average.toFixed(1)}</span>
+          <span className="rv-big">{summary ? summary.average.toFixed(1) : "0.0"}</span>
           <div>
-            <Stars rating={summary.average} />
+            <Stars rating={summary?.average ?? 0} />
             <small>
-              Based on {summary.count.toLocaleString("en-US")} {summary.count === 1 ? "review" : "reviews"}
+              {summary
+                ? `Based on ${summary.count.toLocaleString("en-US")} ${summary.count === 1 ? "review" : "reviews"}`
+                : "No reviews yet"}
             </small>
           </div>
         </div>
@@ -227,17 +227,15 @@ export function Reviews({ reviews, productTitle }: { reviews: Review[]; productT
                 ))}
               </select>
             </label>
-            {hasMedia ? (
-              <button
-                type="button"
-                className="rv-field rv-toggle"
-                aria-pressed={mediaOnly}
-                onClick={() => (setMediaOnly((on) => !on), resetPaging())}
-              >
-                With media
-                <i aria-hidden="true" />
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className="rv-field rv-toggle"
+              aria-pressed={mediaOnly}
+              onClick={() => (setMediaOnly((on) => !on), resetPaging())}
+            >
+              With media
+              <i aria-hidden="true" />
+            </button>
           </div>
           <label className="rv-sort">
             Sort by:
@@ -245,7 +243,7 @@ export function Reviews({ reviews, productTitle }: { reviews: Review[]; productT
               <option value="recent">Most recent</option>
               <option value="highest">Highest rating</option>
               <option value="lowest">Lowest rating</option>
-              {hasMedia ? <option value="media">With media first</option> : null}
+              <option value="media">With media first</option>
             </select>
           </label>
         </div>
@@ -305,7 +303,7 @@ export function Reviews({ reviews, productTitle }: { reviews: Review[]; productT
           ))}
           {list.length === 0 ? (
             <div className="rv-empty">
-              <p>No reviews match those filters.</p>
+              <p>{reviews.length ? "No reviews match those filters." : "No reviews yet. They'll show up here soon."}</p>
               {filtering ? (
                 <button
                   type="button"
