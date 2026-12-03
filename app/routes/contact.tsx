@@ -21,7 +21,7 @@ export default function ContactRoute({ loaderData }: Route.ComponentProps) {
   return (
     <LpPage title="Contact us" saleActive={loaderData.saleActive}>
       <p className="contact-lead">
-        Questions about your order, shipping, returns or the Snake Cam? Email us and a real person will reply.
+        Questions about your order, shipping, returns or the PekkaBug? Email us and a real person will reply.
       </p>
 
       <div className="contact-card">

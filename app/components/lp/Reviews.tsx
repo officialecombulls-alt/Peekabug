@@ -143,7 +143,8 @@ export function RatingLink({ summary, linked }: { summary: ReviewSummary | null;
 const PAGE_SIZE = 6;
 const CLAMP_AT = 260;
 
-type SortKey = "recent" | "highest" | "lowest" | "media";
+/** "top" (the default): highest rating first, and within each rating the reviews with photos first. */
+type SortKey = "top" | "recent" | "highest" | "lowest" | "media";
 
 function formatReviewDate(date: string): string {
   const parsed = new Date(`${date.slice(0, 10)}T12:00:00Z`);
@@ -187,7 +188,7 @@ export function Reviews({
   const [query, setQuery] = useState("");
   const [stars, setStars] = useState(0);
   const [mediaOnly, setMediaOnly] = useState(false);
-  const [sort, setSort] = useState<SortKey>("recent");
+  const [sort, setSort] = useState<SortKey>("top");
   const [shown, setShown] = useState(PAGE_SIZE);
 
   const list = useMemo(() => {
@@ -198,6 +199,9 @@ export function Reviews({
         (!mediaOnly || review.photo?.url) &&
         (!needle || [review.name, review.title ?? "", review.body].some((text) => text.toLowerCase().includes(needle))),
     );
+    const hasPhoto = (review: Review) => Number(Boolean(review.photo?.url));
+    // Array sort is stable, so ties keep the newest-first order.
+    if (sort === "top") return [...filtered].sort((a, b) => b.rating - a.rating || hasPhoto(b) - hasPhoto(a));
     if (sort === "highest") return [...filtered].sort((a, b) => b.rating - a.rating);
     if (sort === "lowest") return [...filtered].sort((a, b) => a.rating - b.rating);
     if (sort === "media") return [...filtered].sort((a, b) => Number(Boolean(b.photo?.url)) - Number(Boolean(a.photo?.url)));
@@ -263,6 +267,7 @@ export function Reviews({
           <label className="rv-sort">
             Sort by:
             <select value={sort} onChange={(event) => (setSort(event.target.value as SortKey), resetPaging())}>
+              <option value="top">Top rated with photos</option>
               <option value="recent">Most recent</option>
               <option value="highest">Highest rating</option>
               <option value="lowest">Lowest rating</option>

@@ -1,4 +1,4 @@
-# Peekabug: Kin & Day Snake Cam storefront
+# Peekabug: Kin & Day PekkaBug storefront
 
 Single-product Shopify Hydrogen storefront (Hydrogen 2026.10, React Router 7, Oxygen).
 Design source: `reference/source.html`. Admin setup: `docs/SHOPIFY-SETUP.md`.

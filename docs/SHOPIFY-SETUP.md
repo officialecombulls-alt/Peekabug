@@ -1,4 +1,4 @@
-# Shopify admin setup for the Kin & Day Snake Cam store
+# Shopify admin setup for the Kin & Day PekkaBug store
 
 Every key, handle and amount below is copied from the code (`app/routes/lp.tsx`,
 `app/root.tsx`, `app/lib/lp-config.ts`). If you change one in admin, the code must
@@ -15,9 +15,9 @@ What needs a code change: layout, page copy, new sections, renamed fields, bundl
 2. **Settings → Payments:** activate a payment provider (Shopify Payments if available).
 3. **Settings → Store details:** store name "Kin & Day", your real contact email and business address.
 
-## 2. The Snake Cam product
-**Products → Snake Cam:**
-1. **Title:** the product name shoppers search for (it is the page's H1), e.g. "Kin & Day Snake Cam".
+## 2. The PekkaBug product
+**Products → PekkaBug:**
+1. **Title:** the product name shoppers search for (it is the page's H1), e.g. "Kin & Day PekkaBug".
 2. **Description:** one plain paragraph (used for Google when the SEO description is empty).
 3. **Media:** gallery photos in order, square, 1500 × 1500 px or larger. Add **alt text** to each.
 4. **Price** and **Compare-at price.** Every "was" price and "SAVE %" on the page is computed from these.
@@ -48,7 +48,7 @@ turn **Storefronts** access **on** → Save.
 | "Small explorer, real camera" spec cards | LP Spec images | `custom.lp_spec_images` | File · **List** · Images | 8 | 1:1 · 800 × 800 |
 | "What's in the box" | LP Box image | `custom.lp_box_image` | File · **One** · Images | 1 | 16:10 · 1600 × 1000 |
 
-**B. Upload:** Products → Snake Cam → Metafields (bottom of the page) → click a field → upload
+**B. Upload:** Products → PekkaBug → Metafields (bottom of the page) → click a field → upload
 → for lists, **drag into this order** → Save. Keep subjects centered: the CDN crops edges to the slot.
 
 | Field | Order of files |
@@ -91,8 +91,8 @@ the real average and count, or to `null` to calculate both from these Review ent
 
 | Title (shown at checkout) | Value | Applies to | Minimum purchase requirement |
 |---|---|---|---|
-| Bundle: 2 Snake Cams | **Percentage 10%** | Specific products → Snake Cam | Minimum quantity of items: **2** |
-| Bundle: 3 Snake Cams | **Percentage 15%** | Specific products → Snake Cam | Minimum quantity of items: **3** |
+| Bundle: 2 PekkaBugs | **Percentage 10%** | Specific products → PekkaBug | Minimum quantity of items: **2** |
+| Bundle: 3 PekkaBugs | **Percentage 15%** | Specific products → PekkaBug | Minimum quantity of items: **3** |
 
 Leave the microSD card out of "Applies to". Shopify applies the best eligible one.
 
