@@ -76,30 +76,14 @@ export function BuyBox({
       <RatingLink summary={rating} linked={ratingLinked} />
       <p className="headline">The screen that sends kids outside.</p>
       <p className="sub">
-        A snake camera made for small hands. Kids slide the bendy, lit-up tip into tree holes, ant tunnels and ponds,
-        and see who lives there, live on screen. You&apos;ll hear &ldquo;Come look!&rdquo; all afternoon.
+        <b>The hands-on STEM explorer for ages 3–12</b> that turns curiosity into real outdoor discovery, with a bendy,
+        lit-up camera that peeks where little eyes can&apos;t.
       </p>
       <ul className="ticks">
-        <li>
-          <span>
-            <b>Swaps tablet time for backyard time.</b> Nothing to watch unless they go find it
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Real science, no worksheet.</b> They look, guess and check on their own
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Sees where microscopes can&apos;t:</b> inside holes, under rocks, underwater
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Keeps every find.</b> One-button photos &amp; video to show the family
-          </span>
-        </li>
+        <li>Swaps Tablet Time For Backyard Time</li>
+        <li>Sparks Real Hands-On Science</li>
+        <li>Adventure-Ready Family Fun</li>
+        <li>Capture &amp; Keep Every Discovery</li>
       </ul>
 
       <div className="bundle-title">{saleActive ? `${SALE_NAME} bundles: buy more, save more` : "Bundle & save: buy more, save more"}</div>
@@ -203,7 +187,7 @@ export function BuyBox({
         <summary>What&apos;s in the box?</summary>
         <div className="in">
           <ul>
-            <li>{BRAND.name} Snake Cam (2.4&quot; screen, 31&quot; bendy cable)</li>
+            <li>{BRAND.name} PekkaBug (2.4&quot; screen, 31&quot; bendy cable)</li>
             <li>USB-C charging cable</li>
             <li>Instruction manual</li>
           </ul>

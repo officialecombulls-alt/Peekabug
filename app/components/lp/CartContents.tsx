@@ -127,7 +127,7 @@ function Nudge({ cameraLine, camera }: { cameraLine: CartLine; camera: CartableV
       <span>
         {quantity === 1 ? (
           <>
-            Add 1 more Snake Cam and save <b>{nextTier.discountPercent}% on both</b>.
+            Add 1 more PekkaBug and save <b>{nextTier.discountPercent}% on both</b>.
           </>
         ) : (
           <>
@@ -218,7 +218,7 @@ export function CartContents({ addon, inDrawer }: { addon: CartableVariant | nul
               if (inDrawer) closeCartDrawer();
             }}
           >
-            Shop the Snake Cam
+            Shop the PekkaBug
           </a>
         </div>
       </div>

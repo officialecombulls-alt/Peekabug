@@ -68,9 +68,10 @@ body{margin:0;font:400 16px/1.6 var(--font);color:var(--ink);background:#fff;-we
 .lp .thumb svg{width:20px;height:20px}
 .lp .thumb[aria-current="true"]{border-color:var(--forest)}
 .lp .buy .name{font-weight:600;font-size:13px;color:var(--forest-2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
-.lp .buy .sub{font-size:17px;font-weight:300;color:var(--muted);margin-bottom:20px}
+.lp .buy .sub{font-size:17.5px;font-weight:300;line-height:1.45;color:var(--ink);margin:0 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.lp .buy .sub b{font-weight:600;color:var(--forest)}
 .lp .ticks{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px}
-.lp .ticks li{display:flex;gap:11px;align-items:flex-start;font-size:15.5px}
+.lp .ticks li{display:flex;gap:12px;align-items:center;font-size:16.5px;color:var(--ink)}
 .lp .ticks li::before{content:"";flex:0 0 22px;height:22px;border-radius:50%;margin-top:1px;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' stroke='%23163D2A' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
 .lp .ticks b{font-weight:600;color:var(--forest)}
 .lp .bundle-title{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;color:var(--forest);margin:4px 0 12px;text-align:center}

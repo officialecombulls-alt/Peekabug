@@ -209,7 +209,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
             : `Please refresh the page. If it keeps happening, email ${BRAND.email}.`}
         </p>
         <a className="btn btn-buy policy-cta" href={LP_HOME}>
-          Back to the Snake Cam
+          Back to the PekkaBug
         </a>
       </LpPage>
     </CartProvider>

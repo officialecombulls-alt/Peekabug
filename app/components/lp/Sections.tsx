@@ -79,7 +79,7 @@ export function Videos({ videos }: { videos: LpVideo[] }) {
                 muted
                 preload="none"
                 poster={video.previewImage ? shopifyImageUrl(video.previewImage.url, { width: 480 }) : undefined}
-                aria-label={video.alt || "Snake Cam video"}
+                aria-label={video.alt || "PekkaBug video"}
               >
                 {video.sources
                   .filter((source) => source.mimeType.startsWith("video/"))
@@ -140,21 +140,21 @@ export function Compare({ productImage }: { productImage: LpImage }) {
           <h2>
             A microscope shows them the leaf.
             <br />
-            The Snake Cam shows them who lives under it.
+            The PekkaBug shows them who lives under it.
           </h2>
           <p className="lede">
             Microscopes are great for tiny details and tablets are easy. But neither gets kids looking inside the real
             world around them.
           </p>
         </div>
-        <div className={productImage?.url ? "vs" : "vs no-img"} role="table" aria-label={`${BRAND.name} Snake Cam compared with a kids' microscope and tablet games`}>
+        <div className={productImage?.url ? "vs" : "vs no-img"} role="table" aria-label={`${BRAND.name} PekkaBug compared with a kids' microscope and tablet games`}>
           <div role="row" className="vs-row">
             <div className="c hd lbl" role="columnheader" />
             <div className="c hd us" role="columnheader">
               {productImage?.url ? (
-                <img src={shopifyImageUrl(productImage.url, { width: 400 })} alt={productImage.altText || `${BRAND.name} Snake Cam`} loading="lazy" />
+                <img src={shopifyImageUrl(productImage.url, { width: 400 })} alt={productImage.altText || `${BRAND.name} PekkaBug`} loading="lazy" />
               ) : null}
-              Snake Cam
+              PekkaBug
             </div>
             <div className="c hd" role="columnheader">
               <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -191,7 +191,7 @@ export function Compare({ productImage }: { productImage: LpImage }) {
             </div>
           ))}
         </div>
-        <p className="vs-note">Already own a microscope? Perfect pair: find it with the Snake Cam, then study it under the lens.</p>
+        <p className="vs-note">Already own a microscope? Perfect pair: find it with the PekkaBug, then study it under the lens.</p>
       </div>
     </section>
   );
@@ -311,13 +311,13 @@ export function Gift({ image, maxSave, onShop }: { image: LpImage; maxSave: numb
     <section className="section">
       <div className="wrap split">
         <div className="media r-4-5">
-          <LpArt image={image} ratio={4 / 5} widths={[400, 600, 800, 1000]} sizes="(max-width: 960px) 100vw, 560px" alt="Unwrapping a Snake Cam" />
+          <LpArt image={image} ratio={4 / 5} widths={[400, 600, 800, 1000]} sizes="(max-width: 960px) 100vw, 560px" alt="Unwrapping a PekkaBug" />
         </div>
         <div>
           <span className="eyebrow">The gift that gets used</span>
           <h2>Still in their hands long after the wrapping paper&apos;s gone</h2>
           <p className="lede">
-            Most gifts are forgotten by New Year. The Snake Cam gives them something new to find every time they step
+            Most gifts are forgotten by New Year. The PekkaBug gives them something new to find every time they step
             outside.
           </p>
           <ul className="ticks">
@@ -388,7 +388,7 @@ export function Specs({ images, boxImage }: { images: LpImage[]; boxImage: LpIma
           <div>
             <h3>What&apos;s in the box</h3>
             <ul>
-              <li>{BRAND.name} Snake Cam</li>
+              <li>{BRAND.name} PekkaBug</li>
               <li>USB-C charging cable</li>
               <li>Instruction manual</li>
             </ul>
@@ -503,7 +503,7 @@ export function Faq({ addonPrice }: { addonPrice: string | null }) {
           <details className="acc">
             <summary>How is it different from a kids&apos; microscope?</summary>
             <div className="in">
-              A microscope magnifies tiny things you bring to it. The Snake Cam is a camera on a long, bendy cable that
+              A microscope magnifies tiny things you bring to it. The PekkaBug is a camera on a long, bendy cable that
               goes <i>into</i> places you can&apos;t see: holes, burrows, cracks and water. It shows sharp close-ups from
               2–10 cm, but it doesn&apos;t zoom like a microscope.
             </div>
@@ -576,7 +576,7 @@ export function Final({ productImage, maxSave, onShop }: { productImage: LpImage
         </h2>
         <p className="lede">{maxSave ? `Save up to ${maxSave}% with a bundle: one for each explorer.` : "One for each explorer."}</p>
         <a href="#buy" className="btn btn-buy" onClick={onShop}>
-          Get my Snake Cam
+          Get my PekkaBug
         </a>
       </div>
     </section>
@@ -608,7 +608,7 @@ export function StickyBar({ productImage, maxSave, onShop }: { productImage: LpI
         <div className="info">
           {productImage?.url ? <img src={shopifyImageUrl(productImage.url, { width: 120 })} alt="" /> : null}
           <div>
-            <b>{BRAND.name} Snake Cam</b>
+            <b>{BRAND.name} PekkaBug</b>
             {maxSave ? <span>Save up to {maxSave}% with a bundle</span> : null}
           </div>
         </div>

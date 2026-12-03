@@ -3,7 +3,7 @@
  * Prices, compare-at prices, variants and images always come from the Storefront API.
  */
 
-/** Handle of the Snake Cam product in Shopify (Products → the product → URL handle). */
+/** Handle of the PekkaBug product in Shopify (Products → the product → URL handle). */
 export const LP_PRODUCT_HANDLE = "pekkabug";
 
 /**
@@ -62,15 +62,15 @@ export type BundleTier = {
  * `discountPercent` only DISPLAYS the saving. Shopify applies it at checkout
  * through automatic discounts, which must match exactly:
  *   Discounts → Create discount → Amount off products → Automatic discount,
- *   Percentage, applies to the Snake Cam product, minimum quantity of items:
- *     • "Bundle: 2 Snake Cams" → 10%, minimum quantity 2
- *     • "Bundle: 3 Snake Cams" → 15%, minimum quantity 3
+ *   Percentage, applies to the PekkaBug product, minimum quantity of items:
+ *     • "Bundle: 2 PekkaBugs" → 10%, minimum quantity 2
+ *     • "Bundle: 3 PekkaBugs" → 15%, minimum quantity 3
  * Change an amount here and you must change the Shopify discount too.
  */
 export const BUNDLE_TIERS: BundleTier[] = [
-  { quantity: 1, title: "1 Snake Cam", subtitle: "For one explorer", discountPercent: 0 },
-  { quantity: 2, title: "2 Snake Cams", subtitle: "For siblings or a gift", flag: "Sibling pack", discountPercent: 10 },
-  { quantity: 3, title: "3 Snake Cams", subtitle: "Lowest price per camera", flag: "Best value", discountPercent: 15 },
+  { quantity: 1, title: "1 PekkaBug", subtitle: "For one explorer", discountPercent: 0 },
+  { quantity: 2, title: "2 PekkaBugs", subtitle: "For siblings or a gift", flag: "Sibling pack", discountPercent: 10 },
+  { quantity: 3, title: "3 PekkaBugs", subtitle: "Lowest price per camera", flag: "Best value", discountPercent: 15 },
 ];
 
 /** Tier selected when the page loads. */

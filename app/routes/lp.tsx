@@ -264,7 +264,7 @@ const FALLBACK_DESCRIPTION =
   "A kid-sized snake camera with a bendy 31-inch cable, 8 LED lights and a waterproof tip. Kids peek inside tree holes, ant tunnels and ponds and see what lives there, live on screen.";
 
 export function meta({ data }: Route.MetaArgs) {
-  if (!data?.product) return [{ title: "Snake Cam" }];
+  if (!data?.product) return [{ title: "PekkaBug" }];
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
 }
 
