@@ -56,6 +56,9 @@ export function parseReviews(nodes: ReviewNode[]): Review[] {
   for (const node of nodes) {
     const field = (key: string) => node.fields.find((candidate) => candidate.key === key);
     const text = (key: string) => field(key)?.value?.trim() || null;
+    /** First non-empty field whose key matches, e.g. "store_reply" for a field named "Store reply". */
+    const textWhere = (match: (key: string) => boolean) =>
+      node.fields.find((candidate) => match(candidate.key) && candidate.value?.trim())?.value?.trim() || null;
     let ratingValue = text("rating");
     if (ratingValue?.startsWith("{")) {
       try {
@@ -73,12 +76,12 @@ export function parseReviews(nodes: ReviewNode[]): Review[] {
       id: node.id,
       name,
       rating: Math.round(rating * 10) / 10,
-      title: text("title"),
+      title: text("title") ?? textWhere((key) => key.endsWith("title")),
       body,
       date,
       photo: referenceImage(field("photo")?.reference),
       verified: isVerified(node.fields),
-      reply: text("reply"),
+      reply: text("reply") ?? textWhere((key) => key.includes("reply")),
       sortKey: date ?? node.updatedAt,
     });
   }
