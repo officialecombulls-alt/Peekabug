@@ -36,6 +36,17 @@ function referenceImage(reference: unknown): LpImage {
 }
 
 /**
+ * The "verified" flag. Shopify builds a field's key from its name, so a field named
+ * "Verified buyer" gets the key `verified_buyer`: any key starting with "verified"
+ * counts, and true / yes / 1 all mean verified.
+ */
+function isVerified(fields: ReviewNode["fields"]): boolean {
+  return fields.some(
+    (field) => field.key.startsWith("verified") && ["true", "yes", "1"].includes(field.value?.trim().toLowerCase() ?? ""),
+  );
+}
+
+/**
  * Review fields: name, rating (integer or Shopify "Rating" type), body (or review),
  * and optional title, date, photo, verified and reply. Incomplete entries are
  * skipped. Newest first.
@@ -66,7 +77,7 @@ export function parseReviews(nodes: ReviewNode[]): Review[] {
       body,
       date,
       photo: referenceImage(field("photo")?.reference),
-      verified: text("verified") === "true",
+      verified: isVerified(node.fields),
       reply: text("reply"),
       sortKey: date ?? node.updatedAt,
     });
@@ -160,7 +171,16 @@ function SearchIcon() {
   );
 }
 
-export function Reviews({ reviews, productTitle }: { reviews: Review[]; productTitle: string }) {
+export function Reviews({
+  reviews,
+  productTitle,
+  summary: summaryOverride,
+}: {
+  reviews: Review[];
+  productTitle: string;
+  /** Fixed average and count for the summary (HERO_RATING); otherwise calculated from `reviews`. */
+  summary?: ReviewSummary | null;
+}) {
   const [query, setQuery] = useState("");
   const [stars, setStars] = useState(0);
   const [mediaOnly, setMediaOnly] = useState(false);
@@ -181,7 +201,7 @@ export function Reviews({ reviews, productTitle }: { reviews: Review[]; productT
     return filtered;
   }, [reviews, query, stars, mediaOnly, sort]);
 
-  const summary = reviewSummary(reviews);
+  const summary = summaryOverride ?? reviewSummary(reviews);
   const resetPaging = () => setShown(PAGE_SIZE);
   const filtering = Boolean(query.trim() || stars || mediaOnly);
 

@@ -88,8 +88,11 @@ export const MARQUEE = [
 ];
 
 /**
- * Star rating above the hero headline, e.g. 4.7/5 (1,970 Reviews). While null it shows
- * the average and count of the Review entries in Shopify admin, and is hidden while
- * there are none. Only set fixed numbers here if they are the product's real rating.
+ * Fixed star rating for the hero line ("4.7/5 (1,970 Reviews)") and the reviews
+ * section's summary ("4.7 · Based on 1,970 reviews"). Set to null to calculate both
+ * from the Review entries in Shopify admin instead.
+ *
+ * TEST VALUE for the pre-launch store. Before the store opens to shoppers, replace it
+ * with the product's real average and review count, or set it to null.
  */
-export const HERO_RATING: { average: number; count: number } | null = null;
+export const HERO_RATING: { average: number; count: number } | null = { average: 4.7, count: 1970 };
