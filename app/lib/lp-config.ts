@@ -86,3 +86,11 @@ export const MARQUEE = [
   "USB-C rechargeable",
   `${RETURN_DAYS}-day money-back`,
 ];
+
+/**
+ * PLACEHOLDER star rating shown above the hero headline, e.g. 4.7/5 (1,970 Reviews).
+ * Replace it with the product's real average and review count before it goes live,
+ * or set it to null to show the average of the Review entries in Shopify admin
+ * (the line is hidden while there are none).
+ */
+export const HERO_RATING: { average: number; count: number } | null = { average: 4.7, count: 1970 };

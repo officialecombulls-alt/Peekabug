@@ -35,6 +35,8 @@ function useReceiveBy(days: number) {
 type BuyBoxProps = {
   productTitle: string;
   rating: ReviewSummary | null;
+  /** True when the reviews section is on the page, so the rating can link to it. */
+  ratingLinked: boolean;
   offers: BundleOffer[];
   selected: BundleOffer | undefined;
   onSelect: (quantity: number) => void;
@@ -50,6 +52,7 @@ type BuyBoxProps = {
 export function BuyBox({
   productTitle,
   rating,
+  ratingLinked,
   offers,
   selected,
   onSelect,
@@ -68,9 +71,9 @@ export function BuyBox({
 
   return (
     <div className="buy">
-      {/* The product name is the page's one H1 (SEO); the headline keeps the design's H1 look. */}
-      <h1 className="name">{productTitle} · Ages 3–12</h1>
-      <RatingLink summary={rating} />
+      {/* The product name stays the page's one H1 for SEO and screen readers; the star rating sits in its place. */}
+      <h1 className="sr-only">{productTitle}</h1>
+      <RatingLink summary={rating} linked={ratingLinked} />
       <p className="headline">The screen that sends kids outside.</p>
       <p className="sub">
         A snake camera made for small hands. Kids slide the bendy, lit-up tip into tree holes, ant tunnels and ponds,
