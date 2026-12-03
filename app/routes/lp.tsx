@@ -367,14 +367,14 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
       <div className="lp">
         <ProductViewedTracker product={product} />
         <LpAnnouncement maxSavePercent={maxSave} />
-        <LpHeader sections={{ videos: videos.length > 0, reviews: reviews.length > 0 }} />
+        <LpHeader sections={{ videos: videos.length > 0, reviews: true }} />
         <main id="main-content" tabIndex={-1}>
           <section className="wrap hero" id="buy">
             <Gallery cutout={cutout} images={product.images.nodes} title={product.title} />
             <BuyBox
               productTitle={product.title}
               rating={HERO_RATING ?? reviewSummary(reviews)}
-              ratingLinked={reviews.length > 0}
+              ratingLinked
               offers={offers}
               selected={selected}
               onSelect={setQuantity}
