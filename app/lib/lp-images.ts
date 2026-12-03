@@ -18,13 +18,13 @@ const img = (file: string, width: number, height: number, altText?: string): LpI
 /** Transparent cutout of the camera: "Discovery over screens" header and the final call to action. */
 export const LP_PRODUCT_CUTOUT = img("17.webp?v=1796178842", 1173, 1341);
 
-/** "Where will they peek first?": one per spot, in order (square files, shown 4:3). */
+/** "Where will they peek first?": one per spot, in order (shown 4:3). */
 export const LP_WHERE_IMAGES: LpImage[] = [
   img("1_c2834dca-4020-40de-a3a7-ef2c685d5be1.webp?v=1796178842", 1254, 1254),
   img("2.webp?v=1796178843", 1254, 1254),
   img("3_731ae5e1-9365-419a-b891-8d10f3a37423.webp?v=1796178843", 1254, 1254),
   img("4.webp?v=1796178843", 1254, 1254),
-  img("5.webp?v=1796178842", 1254, 1254),
+  img("Garden_Birdhouse_Inspection_with_Curved_Cable.webp?v=1796292280", 1448, 1086), // Bird boxes & feeders
   img("6_875c9760-ee94-4249-b66f-426ba1459e46.webp?v=1796178842", 1254, 1254),
 ];
 
