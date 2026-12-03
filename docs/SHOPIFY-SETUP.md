@@ -69,14 +69,20 @@ Name "Review", **type `review`** → fields:
 | Name | `name` | Single line text | Yes |
 | Rating | `rating` | Rating, 1 to 5 | Yes |
 | Review | `review` | Multi-line text | Yes |
+| Title | `title` | Single line text | No |
 | Photo | `photo` | File · One · Images | No |
 | Verified buyer | `verified` | True or false | No |
 | Date | `date` | Date | No |
+| Store reply | `reply` | Multi-line text | No |
 
 Turn **Storefronts** access on and **Active-draft status** on. Save.
 
 **B. Entries:** Content → Metaobjects → Review → Add entry → fill → **Status: Active** → Save.
-Only real customer reviews. With none, the reviews section and star rating stay hidden.
+Only real customer reviews. With none, the reviews section stays hidden.
+
+The star rating above the hero headline comes from `HERO_RATING` in `app/lib/lp-config.ts`
+(currently a placeholder). Set it to the real average and count, or to `null` to show the
+average of these Review entries.
 
 ## 6. Bundle discounts (must match `BUNDLE_TIERS`)
 **Discounts → Create discount → Amount off products → Method: Automatic discount.** Create two:

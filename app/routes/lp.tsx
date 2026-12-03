@@ -27,7 +27,7 @@ import {
   Where,
 } from "~/components/lp/Sections";
 import { type CartableVariant, useBundleCart } from "~/components/lp/useBundleCart";
-import { BUNDLE_TIERS, DEFAULT_BUNDLE_QUANTITY, SALE_END } from "~/lib/lp-config";
+import { BUNDLE_TIERS, DEFAULT_BUNDLE_QUANTITY, HERO_RATING, SALE_END } from "~/lib/lp-config";
 import {
   LP_BOX_IMAGE,
   LP_GIFT_IMAGE,
@@ -373,7 +373,8 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             <Gallery cutout={cutout} images={product.images.nodes} title={product.title} />
             <BuyBox
               productTitle={product.title}
-              rating={reviewSummary(reviews)}
+              rating={HERO_RATING ?? reviewSummary(reviews)}
+              ratingLinked={reviews.length > 0}
               offers={offers}
               selected={selected}
               onSelect={setQuantity}
@@ -398,7 +399,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             boxImage={refImage(product.boxImage?.reference) ?? LP_BOX_IMAGE}
           />
           <ExplorersCode />
-          <Reviews reviews={reviews} />
+          <Reviews reviews={reviews} productTitle={product.title} />
           <Guarantee />
           <Faq addonPrice={addon ? formatMoney(addon.price.amount, addon.price.currencyCode) : null} />
           <Final productImage={cutout ?? LP_PRODUCT_CUTOUT} maxSave={maxSave} onShop={scrollToBundles} />
