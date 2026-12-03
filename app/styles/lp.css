@@ -136,8 +136,12 @@ body{margin:0;font:400 16px/1.6 var(--font);color:var(--ink);background:#fff;-we
 .lp .vs .hd svg{width:42px;height:42px;color:#9AA59D}
 .lp .vs .us{background:var(--forest);color:#fff}
 .lp .vs .us.hd{border-radius:22px 22px 0 0;position:relative;padding-top:0;color:var(--leaf)}
-.lp .vs .us.hd img{position:absolute;bottom:52px;left:50%;transform:translateX(-50%) rotate(-6deg);height:190px;width:auto;filter:drop-shadow(0 18px 22px rgba(0,0,0,.28));animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateX(-50%) rotate(-3deg) translateY(-8px)}}
+/* A zero-width box at the column's centre; flex centring lets the wider image overflow both sides equally.
+   Centring never goes through transform, which only carries the tilt and bob (iOS Safari dropped a
+   translateX(-50%) shared with the animation and pushed the image off-centre). */
+.lp .vs .us.hd .vs-pic{position:absolute;bottom:52px;left:50%;width:0;display:flex;justify-content:center}
+.lp .vs .us.hd img{flex:0 0 auto;height:190px;width:auto;max-width:none;transform:rotate(-6deg);filter:drop-shadow(0 18px 22px rgba(0,0,0,.28));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:rotate(-3deg) translateY(-8px)}}
 .lp .vs .us.last{border-radius:0 0 22px 22px;border-bottom:0}
 .lp .vs .us.c{border-bottom-color:rgba(255,255,255,.12)}
 .lp .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px}
@@ -274,7 +278,8 @@ body{margin:0;font:400 16px/1.6 var(--font);color:var(--ink);background:#fff;-we
 .lp .vs .c{padding:12px 4px;font-size:12.5px;min-height:58px}
 .lp .vs .lbl{padding-left:0}
 .lp .vs .hd{font-size:12.5px}
-.lp .vs .us.hd img{height:130px;bottom:44px}
+.lp .vs .us.hd .vs-pic{bottom:44px}
+.lp .vs .us.hd img{height:130px}
 .lp .vs .soft{display:none}
 .lp .ic{width:24px;height:24px;font-size:13px}
 .lp .vtrack .ph{flex-basis:72%}
