@@ -38,9 +38,9 @@ export const LP_SPEC_IMAGES: LpImage[] = [
   img("10.webp?v=1796178842", 1200, 1200),
   img("11.webp?v=1796178842", 1200, 1200),
   img("12.webp?v=1796178842", 1200, 1200),
-  img("13.webp?v=1796178842", 1200, 1200),
+  img("1_b34b5f32-4294-40bc-b8cc-92dff9e22b09.webp?v=1796291318", 1254, 1254), // ~2 hrs
   img("14.webp?v=1796178842", 1200, 1200),
-  img("15.webp?v=1796178842", 1254, 1254),
+  img("2._Lime-Green_Endoscope_with_Glowing_Snail_Shell.webp?v=1796291318", 1254, 1254), // 2–10 cm
 ];
 
 /** "What's in the box", under the spec tiles (16:10). */
