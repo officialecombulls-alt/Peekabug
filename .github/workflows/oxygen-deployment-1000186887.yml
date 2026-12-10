@@ -39,3 +39,12 @@ jobs:
         run: npm run deploy
         env:
           SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.OXYGEN_DEPLOYMENT_TOKEN_1000186887 }}
+
+      - name: Show deployment URL
+        if: always()
+        run: |
+          if [ -f h2_deploy_log.json ]; then
+            URL=$(node -e 'console.log(require("./h2_deploy_log.json").url || "")')
+            echo "Deployment URL: $URL"
+            echo "### Oxygen deployment: $URL" >> "$GITHUB_STEP_SUMMARY"
+          fi

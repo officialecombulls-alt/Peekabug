@@ -8,21 +8,88 @@ import type { BuyBoxCopy } from "./BuyBox";
 import { LpArt, type LpImage } from "./LpArt";
 
 /**
- * Sections of the dog nail scratch board page (/lp/scratch-board). Same layout
- * and styles as the PekkaBug page, with copy for the board. Image slots read the
- * scratch-board product's own metafields (custom.lp_where_images, lp_gift_image,
- * lp_spec_images, lp_box_image, lp_cutout) and show the brand illustration until
- * those are filled in.
+ * Sections of the dog nail scratch board page (/lp/scratch-board), in its own
+ * colour theme (`.lp.sb` in lp.css: deep teal, honey wood, cream and the board's
+ * red pull tab, Fraunces headings).
  *
- * Product facts to confirm against the real board before launch are marked TODO.
+ * Image slots: until an image is uploaded, each slot is an empty box showing the
+ * AI image prompt for it. Slots read the scratch-board product's metafields:
+ *   custom.lp_where_images (list of files, in this order):
+ *     1 treat hunt · 2 spare sandpapers · 3–5 how-it-works steps · 6 final call to action
+ *   custom.lp_gift_image → gift · custom.lp_box_image → size & details
+ *
+ * Product facts to confirm with the supplier before launch are marked TODO.
  */
 
 const NAME = "Scratch Board";
 
+/** One look for every prompt: matches the product photos already in Shopify. */
+const STYLE =
+  "Photorealistic lifestyle photo, warm natural window light, cosy modern home with light oak floors and cream textiles, soft shadows, shallow depth of field, no text, no logos.";
+const BOARD =
+  "a bone-shaped dog nail scratch board (14 × 7.5 in) made of layered light birch plywood with a black sandpaper top and a slide-out wooden treat drawer with a small red pull tab";
+
+export const SB_PROMPTS = {
+  treatHunt: `${STYLE} Top-down close-up of a golden retriever's front paw scratching ${BOARD}; the drawer is half open showing small brown treats. Square-ish 4:5 crop.`,
+  sandpapers: `${STYLE} Flat lay on a cream linen surface: ${BOARD} next to two spare black bone-shaped sandpaper sheets, neatly arranged, top-down view. 4:5 crop.`,
+  step1: `${STYLE} Close-up of a person's hand pulling the red tab to slide open the treat drawer of ${BOARD} and dropping in small dog treats. 1:1 crop.`,
+  step2: `${STYLE} Owner kneeling on the floor gently guiding a beagle's front paw onto ${BOARD}, both relaxed and happy. 1:1 crop.`,
+  step3: `${STYLE} A happy cockapoo scratching ${BOARD} on its own in a bright living room while the owner smiles in the background on the sofa. 1:1 crop.`,
+  gift: `${STYLE} Festive living room with a softly lit Christmas tree in the background: ${BOARD} wrapped with a dark green ribbon and a small sprig of holly, a curious labrador sniffing it. 4:5 crop.`,
+  size: `${STYLE} Clean studio shot on a warm cream background: ${BOARD} at a slight angle with the drawer open, plus subtle dimension lines showing 14.17 in long and 7.48 in wide. 16:10 crop.`,
+  final: `${STYLE} A content golden retriever lying next to ${BOARD} on a cream rug, looking up at the camera, treats in the open drawer. 4:5 crop.`,
+};
+
+/* ------------------------------------------------------------ prompt box */
+
+/**
+ * An image slot: the uploaded image when there is one, else an empty box with the
+ * AI prompt to create it and a copy button.
+ */
+export function PromptSlot({
+  image,
+  prompt,
+  ratio,
+  label,
+  widths = [480, 720, 960],
+  sizes = "(max-width: 960px) 100vw, 560px",
+}: {
+  image: LpImage;
+  prompt: string;
+  ratio: number;
+  label: string;
+  widths?: number[];
+  sizes?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  if (image?.url) return <LpArt image={image} ratio={ratio} widths={widths} sizes={sizes} alt={label} />;
+  const shape = ratio === 1 ? "1:1" : ratio === 4 / 5 ? "4:5" : ratio === 16 / 10 ? "16:10" : ratio === 4 / 3 ? "4:3" : "";
+  return (
+    <div className="pbox" style={{ aspectRatio: String(ratio) }}>
+      <span className="pbox-tag">
+        Image needed{shape ? ` · ${shape}` : ""} · {label}
+      </span>
+      <p className="pbox-prompt">{prompt}</p>
+      <button
+        type="button"
+        className="pbox-copy"
+        onClick={() => {
+          void navigator.clipboard?.writeText(prompt).then(() => {
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1500);
+          });
+        }}
+      >
+        {copied ? "Copied ✓" : "Copy prompt"}
+      </button>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ hero */
 
 export const SCRATCH_HERO: BuyBoxCopy = {
-  headline: "Nail trims they'll actually ask for.",
+  headline: "Scratch. Slide. Snack.",
   sub: (
     <>
       <b>The treat-powered scratch board</b> that lets your dog file their own nails, a little with every scratch. No
@@ -31,33 +98,241 @@ export const SCRATCH_HERO: BuyBoxCopy = {
   ),
   ticks: [
     "Files Nails While They Play",
-    "No Clippers, No Stress",
     "Hidden Treat Box Keeps Them Coming Back",
-    "Fewer Trips To The Groomer",
+    "No Clippers, No Buzzing, No Stress",
+    "2 Spare Sandpapers In Every Box",
   ],
   details: [
     {
       q: "How does it work?",
-      a: "Pull out the treat box, drop in a few treats and slide it shut. Your dog smells them and scratches the sandpaper top to dig them out. Every scratch files the nail tips down a little. Open the box and reward them, then repeat.",
+      a: "Pull the red tab, drop a few treats into the drawer and slide it shut. Your dog smells them and scratches the sandpaper top to dig them out. Every scratch files the nail tips down a little. Open the drawer, reward them, repeat.",
     },
     {
       q: "Will my dog know how to use it?",
-      a: "Most dogs need a little help at first. Guide a front paw onto the board, reward every scratch, and keep sessions to a few minutes. Most dogs get the idea within a few days.",
+      a: "Most dogs need a little help at first. Guide a front paw onto the board, reward every scratch and keep sessions to a few minutes. Follow the 7-day plan further down the page and most dogs get it within a week.",
     },
     {
       q: "What's in the box?",
-      // TODO: confirm the box contents (spare sandpaper sheets? guide?) with the supplier.
+      // TODO: confirm the box contents with the supplier.
       a: (
         <ul>
           <li>
-            {BRAND.name} {NAME} with sandpaper top
+            {BRAND.name} {NAME} with built-in treat drawer
           </li>
-          <li>Pull-out treat box</li>
+          <li>2 spare sandpaper sheets</li>
         </ul>
       ),
     },
   ],
 };
+
+/* ------------------------------------------------------------ treat hunt */
+
+export function SbTreatHunt({ image, onShop }: { image: LpImage; onShop: (event: React.MouseEvent) => void }) {
+  return (
+    <section className="section bg-sand" id="how-it-works">
+      <div className="wrap split">
+        <div className="media r-4-5">
+          <PromptSlot image={image} prompt={SB_PROMPTS.treatHunt} ratio={4 / 5} label="Treat hunt" />
+        </div>
+        <div>
+          <span className="eyebrow">Hidden treat box</span>
+          <h2>A treat hunt that files their nails.</h2>
+          <p className="lede">
+            Hide a few treats in the slide-out drawer. Your dog scratches the sandpaper top to reach them, and their
+            nails get filed down while they play. No clippers, no holding paws down.
+          </p>
+          <ul className="ticks">
+            <li>Files nails a little more with every scratch</li>
+            <li>They can smell the treats, so they keep scratching</li>
+            <li>Slide-out drawer with an easy red pull tab</li>
+            <li>Layered wood board, 14.17 × 7.48 in</li>
+          </ul>
+          <a href="#buy" className="btn btn-buy btn-inline" onClick={onShop}>
+            Get the board
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------- why (dark) */
+
+const WHY = [
+  ["🐾", "Files nails naturally", "The rough top wears nails down a little each session, like a long walk on pavement."],
+  ["✂️", "No clippers, no buzzing", "Nothing sharp near the quick and no noisy grinder, so nervous dogs stay relaxed."],
+  ["🦴", "A built-in reward", "The hidden treat drawer turns every scratch into a game they want to play again."],
+  ["💛", "Less stress for both of you", "No pinning paws or chasing them round the house. They do the work themselves."],
+  ["⏱️", "A few minutes a day", "Short, regular sessions keep nails tidy between grooming visits."],
+  ["🪵", "Sturdy layered wood", "A solid board with a grippy sandpaper top that stays put while they dig."],
+];
+
+export function SbWhy() {
+  return (
+    <section className="section bg-forest" id="why">
+      <div className="wrap">
+        <div className="center head">
+          <span className="eyebrow eyebrow-dark">Why a scratch board?</span>
+          <h2>Nail day, minus the drama.</h2>
+          <p className="lede lede-dark">Most dogs hate clippers. Almost all of them love treats. This board puts the two together.</p>
+        </div>
+        <div className="benefits benefits-dark">
+          {WHY.map(([icon, title, text]) => (
+            <div className="ben" key={title}>
+              <div className="icn" aria-hidden="true">
+                {icon}
+              </div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------ sandpapers */
+
+export function SbSandpapers({ image, onShop }: { image: LpImage; onShop: (event: React.MouseEvent) => void }) {
+  return (
+    <section className="section">
+      <div className="wrap split split-rev">
+        <div>
+          <span className="eyebrow">Included free</span>
+          <h2>2 spare sandpapers in every box.</h2>
+          <p className="lede">
+            Sandpaper slowly wears smooth as your dog scratches. Every board comes with two extra sheets, so you can keep
+            filing for months before you need a refill.
+          </p>
+          {/* TODO: confirm how long a sheet lasts before making a claim about it. */}
+          <ul className="ticks">
+            <li>2 spare bone-shaped sheets in the box</li>
+            <li>Swap in a fresh sheet when the top feels smooth</li>
+            <li>Big dogs and multi-dog homes wear sheets faster</li>
+          </ul>
+          <a href="#buy" className="btn btn-ghost" onClick={onShop}>
+            Choose your bundle
+          </a>
+        </div>
+        <div className="media r-4-5">
+          <PromptSlot image={image} prompt={SB_PROMPTS.sandpapers} ratio={4 / 5} label="Spare sandpapers" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------- 3 steps */
+
+const STEPS = [
+  { title: "Fill the treat box", text: "Pull the red tab, drop in a few favourite treats and slide the drawer shut.", key: "step1" },
+  { title: "Show them the trick", text: "Guide a front paw onto the board. When they scratch, open the drawer and reward them.", key: "step2" },
+  { title: "Make it a habit", text: "A few minutes a day, always ending on a treat. Soon it's their favourite game.", key: "step3" },
+] as const;
+
+export function SbSteps({ images }: { images: LpImage[] }) {
+  return (
+    <section className="section bg-sand">
+      <div className="wrap">
+        <div className="center head">
+          <span className="eyebrow">How it works</span>
+          <h2>Nail care in three easy steps</h2>
+          <p className="lede">Most dogs get the idea in a few short sessions.</p>
+        </div>
+        <div className="sb-steps">
+          {STEPS.map((step, index) => (
+            <article className="sb-step" key={step.key}>
+              <div className="media r-1-1">
+                <PromptSlot
+                  image={images[index]}
+                  prompt={SB_PROMPTS[step.key]}
+                  ratio={1}
+                  label={`Step ${index + 1}`}
+                  widths={[360, 540, 720]}
+                  sizes="(max-width: 760px) 100vw, 380px"
+                />
+              </div>
+              <div className="txt">
+                <span className="num">0{index + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------- 7-day plan */
+
+const PLAN = [
+  ["Meet the board", "Let them sniff it with the drawer open and a treat on top."],
+  ["Paws on", "Reward any paw that touches the board."],
+  ["Add a word", "Say “scratch” as the paw lands, then treat."],
+  ["Real scratches", "Only reward an actual scratch, not a tap."],
+  ["Two for one", "Wait for two or three scratches per treat."],
+  ["Jackpot drawer", "Close the drawer and let them dig for it."],
+  ["Make it a habit", "A few minutes a day, same time, always fun."],
+];
+
+export function SbPlan() {
+  return (
+    <section className="section sb-plan">
+      <div className="wrap">
+        <div className="center head">
+          <span className="eyebrow">Your first week</span>
+          <h2>The 7-day nail training plan</h2>
+          <p className="lede">One small step a day, a few minutes at a time, lots of treats.</p>
+        </div>
+        <ol className="plan">
+          {PLAN.map(([title, text], index) => (
+            <li key={title}>
+              <span className="day">Day {index + 1}</span>
+              <b>{title}</b>
+              <span className="tip">{text}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="plan-note">Stop while it&apos;s still fun, and check their paw pads after the first few sessions.</p>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------- gift */
+
+export function SbGift({ image, maxSave, onShop }: { image: LpImage; maxSave: number | null; onShop: (event: React.MouseEvent) => void }) {
+  return (
+    <section className="section bg-forest sb-gift">
+      <div className="wrap split">
+        <div className="media r-4-5">
+          <PromptSlot image={image} prompt={SB_PROMPTS.gift} ratio={4 / 5} label="Gift" />
+        </div>
+        <div>
+          <span className="eyebrow eyebrow-dark">The perfect gift</span>
+          <h2>The gift every dog parent needs.</h2>
+          <p className="lede lede-dark">
+            A clever, good-looking board for the dog lover who dreads nail day. Fill it with treats, add a bow, and let
+            their pup do the rest.
+          </p>
+          <ul className="ticks ticks-dark">
+            <li>Nothing to charge or set up: add treats and it&apos;s ready</li>
+            <li>Natural wood that looks good in the living room</li>
+            {SHIPPING.freeShipping ? <li>Free shipping on every order</li> : null}
+            {maxSave ? <li>Save up to {maxSave}% when you gift more than one</li> : null}
+          </ul>
+          <a href="#buy" className="btn btn-buy btn-inline" onClick={onShop}>
+            Shop the gift
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /* ------------------------------------------------------------- comparison */
 
@@ -81,20 +356,16 @@ const COMPARE_ROWS: Array<[string, boolean, boolean, boolean]> = [
   ["Full trim in one go", false, true, true],
 ];
 
-export function ScratchCompare({ productImage }: { productImage: LpImage }) {
+export function SbCompare({ productImage }: { productImage: LpImage }) {
   return (
     <section className="section" id="compare">
       <div className="wrap">
         <div className="center">
-          <span className="eyebrow">Nail day, minus the drama</span>
-          <h2>
-            Most dogs hate clippers.
-            <br />
-            Almost all of them love treats.
-          </h2>
+          <span className="eyebrow">Why it&apos;s different</span>
+          <h2>Gentler than clippers.</h2>
           <p className="lede">
-            Clippers and grinders work, if your dog will sit still for them. The {NAME} lets them do it themselves,
-            for a reward they love.
+            Clippers and grinders work, if your dog will sit still for them. The {NAME} lets them do it themselves, for a
+            reward they love.
           </p>
         </div>
         <div className={productImage?.url ? "vs" : "vs no-img"} role="table" aria-label={`${BRAND.name} ${NAME} compared with nail clippers and a nail grinder`}>
@@ -152,242 +423,40 @@ export function ScratchCompare({ productImage }: { productImage: LpImage }) {
   );
 }
 
-/* ------------------------------------------------------------- who it's for */
+/* --------------------------------------------------------- size & details */
 
-const DOGS = [
-  { title: "Dogs who hate clippers", text: "No pinning paws, no chasing round the house. They come to the board on their own." },
-  { title: "Nervous rescues", text: "They stay in control the whole time, so there's nothing to be scared of." },
-  { title: "Puppies", text: "Start early and nail care is just a game they've always played." },
-  { title: "Senior dogs", text: "Gentle, short sessions on the floor. No standing on a grooming table." },
-  { title: "Indoor & city dogs", text: "Less time on rough pavement means nails grow long fast. A few scratches a day help." },
-  { title: "Multi-dog homes", text: "One board, many paws. Take turns and share the treats." },
+// TODO: confirm materials and contents with the supplier.
+const DETAILS = [
+  ["Size", "14.17 × 7.48 in (36 × 19 cm)"],
+  ["Board", "Layered natural wood, smooth edges"],
+  ["Top", "Black sandpaper, replaceable"],
+  ["Treat box", "Slide-out drawer with red pull tab"],
+  ["In the box", "Board + 2 spare sandpapers"],
+  ["Suits", "Small, medium & large dogs"],
 ];
 
-/** Images: metafield custom.lp_where_images (list of 6, shown 4:3). */
-export function ScratchWho({ images }: { images: LpImage[] }) {
+export function SbDetails({ image }: { image: LpImage }) {
   return (
-    <section className="section bg-cream" id="who">
+    <section className="section bg-sand">
       <div className="wrap">
         <div className="center head">
-          <span className="eyebrow">Made for every pup</span>
-          <h2>Is your dog one of these?</h2>
+          <span className="eyebrow">The details</span>
+          <h2>Just the right size.</h2>
         </div>
-        <div className="spots">
-          {DOGS.map((dog, index) => (
-            <article className="spot" key={dog.title}>
-              <div className="media r-4-3">
-                <LpArt image={images[index]} ratio={4 / 3} widths={[360, 540, 720]} sizes="(max-width: 620px) 100vw, (max-width: 960px) 50vw, 380px" alt={dog.title} />
-              </div>
-              <div className="txt">
-                <h3>{dog.title}</h3>
-                <p>{dog.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------------------------------------- benefits */
-
-const BENEFITS = [
-  ["🐾", "Files nails naturally", "The rough top wears nails down a little each session, like a long walk on pavement."],
-  ["🦴", "A built-in reward", "The hidden treat box turns every scratch into a game they want to play again."],
-  ["🤫", "Quiet and calm", "No clipping sounds and no buzzing motor, so nervous dogs stay relaxed."],
-  ["🛡️", "Nowhere near the quick", "Sandpaper only takes off the tip, so there's no painful cut for them to remember."],
-  ["⏱️", "A few minutes a day", "Short, regular sessions keep nails tidy between grooming visits."],
-  ["💛", "Less stress for you too", "No wrestling, no guilt. Nail care becomes something you both look forward to."],
-];
-
-export function ScratchBenefits() {
-  return (
-    <section className="section">
-      <div className="wrap">
-        <div className="center head">
-          <span className="eyebrow">Why dog parents love it</span>
-          <h2>Nail care that feels like playtime</h2>
-          <p className="lede">The end of &ldquo;Hold him still!&rdquo; and the sound of paws running away.</p>
-        </div>
-        <div className="benefits">
-          {BENEFITS.map(([icon, title, text]) => (
-            <div className="ben" key={title}>
-              <div className="icn" aria-hidden="true">
-                {icon}
-              </div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------- how */
-
-export function ScratchHow() {
-  return (
-    <section className="section bg-cream" id="how">
-      <div className="wrap">
-        <div className="center head">
-          <span className="eyebrow">How it works</span>
-          <h2>Happy paws in three easy steps</h2>
-        </div>
-        <div className="steps">
-          <div className="step">
-            <h3>Fill the treat box</h3>
-            <p>Pull out the drawer, drop in a few of their favourite treats and slide it shut.</p>
-          </div>
-          <div className="step">
-            <h3>Show them the trick</h3>
-            <p>Guide a front paw onto the board. When they scratch, open the box and reward them.</p>
-          </div>
-          <div className="step">
-            <h3>Make it a habit</h3>
-            <p>A few minutes a day, always ending on a treat. Soon it&apos;s their favourite game.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------- gift */
-
-/** Image: metafield custom.lp_gift_image (one image, shown 4:5). */
-export function ScratchGift({ image, maxSave, onShop }: { image: LpImage; maxSave: number | null; onShop: (event: React.MouseEvent) => void }) {
-  return (
-    <section className="section">
-      <div className="wrap split">
-        <div className="media r-4-5">
-          <LpArt image={image} ratio={4 / 5} widths={[400, 600, 800, 1000]} sizes="(max-width: 960px) 100vw, 560px" alt={`A dog using the ${NAME}`} />
-        </div>
-        <div>
-          <span className="eyebrow">The gift every dog parent needs</span>
-          <h2>For the dog lover who dreads nail day</h2>
-          <p className="lede">
-            A clever, good-looking board they&apos;ll use every week. Fill it with treats, add a bow, and let their pup
-            do the rest.
-          </p>
-          <ul className="ticks">
-            <li>
-              <span>
-                <b>Nothing to charge or set up:</b> add treats and it&apos;s ready
-              </span>
-            </li>
-            <li>
-              <span>
-                <b>Looks good on the floor:</b> natural wood, not a plastic gadget
-              </span>
-            </li>
-            {maxSave ? (
-              <li>
-                <span>
-                  <b>More than one dog, or one to gift?</b> Save up to {maxSave}% with a bundle
-                </span>
-              </li>
-            ) : null}
-          </ul>
-          <a href="#buy" className="btn btn-ghost" onClick={onShop}>
-            Choose your bundle
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ specs */
-
-// TODO: confirm materials and sizes against the real board.
-const SPECS = [
-  ["Solid wood", "board with smooth, rounded edges"],
-  ["Pull-out", "hidden treat box"],
-  ["Coarse grit", "sandpaper top files nails"],
-  ["Replaceable", "swap the sandpaper when it wears"],
-  ["Non-slip", "feet keep it still on the floor"],
-  ["S · M · L", "for small, medium & large dogs"],
-  ["0", "batteries, cords or motors"],
-  ["2–5 min", "a day is all it takes"],
-];
-
-/** Images: metafield custom.lp_spec_images (list of 8, shown 1:1) and custom.lp_box_image (16:10). */
-export function ScratchSpecs({ images, boxImage }: { images: LpImage[]; boxImage: LpImage }) {
-  return (
-    <section className="section bg-forest">
-      <div className="wrap">
-        <div className="center head">
-          <span className="eyebrow eyebrow-dark">The details</span>
-          <h2>Simple board, clever design</h2>
-        </div>
-        <div className="specs">
-          {SPECS.map(([value, label], index) => (
-            <div className="spec" key={value}>
-              <div className="media r-1-1">
-                <LpArt image={images[index]} ratio={1} widths={[240, 360, 480]} sizes="(max-width: 960px) 45vw, 270px" alt={`${value} ${label}`} dark />
-              </div>
-              <b>{value}</b>
-              <span>{label}</span>
-            </div>
-          ))}
-        </div>
-        <div className="box">
+        <div className="box sb-box">
           <div className="media r-16-10">
-            <LpArt image={boxImage} ratio={16 / 10} widths={[480, 720, 960]} sizes="(max-width: 960px) 100vw, 600px" alt="What's in the box" dark />
+            <PromptSlot image={image} prompt={SB_PROMPTS.size} ratio={16 / 10} label="Size & details" />
           </div>
-          <div>
-            <h3>What&apos;s in the box</h3>
-            {/* TODO: confirm the box contents with the supplier. */}
-            <ul>
-              <li>
-                {BRAND.name} {NAME} with sandpaper top
-              </li>
-              <li>Pull-out treat box</li>
-            </ul>
-            <p className="warn">Treats not included. Use small, smelly ones your dog loves.</p>
-          </div>
+          <dl className="sb-specs">
+            {DETAILS.map(([term, value]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------- good habits */
-
-export function ScratchTips() {
-  return (
-    <section className="section">
-      <div className="wrap">
-        <div className="center head">
-          <span className="eyebrow">Good habits</span>
-          <h2>Gentle and safe</h2>
-          <p className="lede">Four things to know before the first session.</p>
-        </div>
-        <div className="code">
-          <div>
-            <div className="e" aria-hidden="true">👀</div>
-            <h3>Supervise at first</h3>
-            <p>Stay with them for the first few sessions while they learn.</p>
-          </div>
-          <div>
-            <div className="e" aria-hidden="true">⏱️</div>
-            <h3>Short &amp; happy</h3>
-            <p>A few minutes at a time. Always stop on a treat.</p>
-          </div>
-          <div>
-            <div className="e" aria-hidden="true">🐾</div>
-            <h3>Check their pads</h3>
-            <p>If a paw pad looks pink or sore, take a day off.</p>
-          </div>
-          <div>
-            <div className="e" aria-hidden="true">✂️</div>
-            <h3>Not for overgrown nails</h3>
-            <p>Very long nails need a proper trim first. The board keeps them short after.</p>
-          </div>
-        </div>
+        <p className="vs-note">Treats not included. Small, smelly ones work best.</p>
       </div>
     </section>
   );
@@ -395,7 +464,7 @@ export function ScratchTips() {
 
 /* -------------------------------------------------------------- guarantee */
 
-export function ScratchGuarantee() {
+export function SbGuarantee() {
   return (
     <section className="section">
       <div className="wrap">
@@ -422,20 +491,20 @@ export function ScratchGuarantee() {
 
 /* -------------------------------------------------------------------- faq */
 
-export function ScratchFaq() {
+export function SbFaq() {
   return (
-    <section className="section bg-cream" id="faq">
+    <section className="section bg-sand" id="faq">
       <div className="wrap">
         <div className="center head">
-          <span className="eyebrow">Questions dog parents ask</span>
-          <h2>Good questions, straight answers</h2>
+          <span className="eyebrow">FAQ</span>
+          <h2>Questions? We&apos;ve got you.</h2>
         </div>
         <div className="faq">
           <details className="acc">
-            <summary>Will my dog actually use it?</summary>
+            <summary>Will my dog know how to use it?</summary>
             <div className="in">
-              Most dogs need a little help at first. Put a few treats in the box, guide a front paw onto the board and
-              reward every scratch. Keep sessions short and happy, and most dogs catch on within a few days.
+              Most dogs need a little help at first. Put a few treats in the drawer, guide a front paw onto the board and
+              reward every scratch. Keep sessions short and happy, and follow the 7-day plan above.
             </div>
           </details>
           <details className="acc">
@@ -466,21 +535,15 @@ export function ScratchFaq() {
             </div>
           </details>
           <details className="acc">
-            <summary>What happens when the sandpaper wears smooth?</summary>
+            <summary>How do I change the sandpaper?</summary>
             <div className="in">
-              The sandpaper top is replaceable. When it no longer feels rough, swap in a fresh sheet and the board is as
-              good as new.
-            </div>
-          </details>
-          <details className="acc">
-            <summary>What treats should I use?</summary>
-            <div className="in">
-              Small, smelly ones your dog loves. The smell is what keeps them scratching, so the stronger the better.
+              When the top no longer feels rough, swap in one of the 2 spare sheets from the box and the board is as good
+              as new.
             </div>
           </details>
           {SHIPPING.faqAnswer ? (
             <details className="acc">
-              <summary>When will it arrive?</summary>
+              <summary>How long does shipping take?</summary>
               <div className="in">{SHIPPING.faqAnswer}</div>
             </details>
           ) : null}
@@ -499,20 +562,28 @@ export function ScratchFaq() {
 
 /* ------------------------------------------------------------------ final */
 
-export function ScratchFinal({ productImage, maxSave, onShop }: { productImage: LpImage; maxSave: number | null; onShop: (event: React.MouseEvent) => void }) {
+export function SbFinal({ image, maxSave, onShop }: { image: LpImage; maxSave: number | null; onShop: (event: React.MouseEvent) => void }) {
   return (
-    <section className="section bg-forest final">
-      <div className="wrap">
-        {productImage?.url ? <img src={shopifyImageUrl(productImage.url, { width: 520 })} alt="" loading="lazy" /> : null}
-        <h2>
-          Nail day, without the fight.
-          <br />
-          Happy paws start today.
-        </h2>
-        <p className="lede">{maxSave ? `Save up to ${maxSave}% with a bundle: one for every pup.` : "One for every pup."}</p>
-        <a href="#buy" className="btn btn-buy" onClick={onShop}>
-          Get my {NAME}
-        </a>
+    <section className="section sb-final">
+      <div className="wrap split">
+        <div>
+          <span className="eyebrow">Ready when they are</span>
+          <h2>Happy paws start today.</h2>
+          <p className="lede">
+            Nail day without the fight.{" "}
+            {maxSave ? `Save up to ${maxSave}% with a bundle: one for every pup.` : "One for every pup."}
+          </p>
+          <a href="#buy" className="btn btn-buy btn-inline" onClick={onShop}>
+            Get my {NAME}
+          </a>
+          <p className="sb-final-note">
+            {SHIPPING.freeShipping ? "Free shipping · " : ""}
+            {RETURN_DAYS}-day money-back · Secure checkout
+          </p>
+        </div>
+        <div className="media r-4-5">
+          <PromptSlot image={image} prompt={SB_PROMPTS.final} ratio={4 / 5} label="Final" />
+        </div>
       </div>
     </section>
   );
@@ -537,7 +608,9 @@ export function ScratchStickyBar({ productImage, maxSave, onShop }: { productIma
     <div className={show ? "sticky show" : "sticky"} aria-hidden={!show} inert={!show}>
       <div className="wrap">
         <div className="info">
-          {productImage?.url ? <img src={shopifyImageUrl(productImage.url, { width: 120 })} alt="" /> : null}
+          {productImage?.url ? (
+            <img src={shopifyImageUrl(productImage.url, { width: 120, height: 120, crop: "center" })} alt="" className="sb-sticky-img" />
+          ) : null}
           <div>
             <b>
               {BRAND.name} {NAME}

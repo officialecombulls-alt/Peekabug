@@ -11,18 +11,19 @@ import { LpFooter } from "~/components/lp/LpFooter";
 import { LpAnnouncement, LpHeader } from "~/components/lp/LpHeader";
 import { parseReviews, reviewSummary, Reviews } from "~/components/lp/Reviews";
 import {
+  SbCompare,
+  SbDetails,
+  SbFaq,
+  SbFinal,
+  SbGift,
+  SbGuarantee,
+  SbPlan,
+  SbSandpapers,
+  SbSteps,
+  SbTreatHunt,
+  SbWhy,
   SCRATCH_HERO,
-  ScratchBenefits,
-  ScratchCompare,
-  ScratchFaq,
-  ScratchFinal,
-  ScratchGift,
-  ScratchGuarantee,
-  ScratchHow,
-  ScratchSpecs,
   ScratchStickyBar,
-  ScratchTips,
-  ScratchWho,
 } from "~/components/lp/ScratchBoardSections";
 import {
   Benefits,
@@ -49,7 +50,6 @@ import {
   SCRATCH_BOARD_HANDLE,
   SCRATCH_BUNDLE_TIERS,
   SCRATCH_DEFAULT_BUNDLE_QUANTITY,
-  SCRATCH_MARQUEE,
 } from "~/lib/lp-config";
 import {
   LP_BOX_IMAGE,
@@ -406,9 +406,11 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
 
   if (isScratch) {
     const productImage = cutout ?? product.images.nodes[0] ?? null;
+    /** Section images, in order: treat hunt, sandpapers, 3 steps, final (metafield custom.lp_where_images). */
+    const sbImages = fieldImages(product.whereImages);
     return (
       <SaleContext.Provider value={saleActive}>
-        <div className="lp">
+        <div className="lp sb">
           <ProductViewedTracker product={product} />
           <LpAnnouncement maxSavePercent={maxSave} tiers={tiers} />
           <LpHeader sections={{ videos: videos.length > 0, reviews: true }} />
@@ -432,30 +434,30 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
                 available={Boolean(variantNode?.availableForSale)}
               />
             </section>
-            <Marquee items={SCRATCH_MARQUEE} />
+            <SbTreatHunt image={sbImages[0]} onShop={scrollToBundles} />
+            <SbWhy />
+            <SbSandpapers image={sbImages[1]} onShop={scrollToBundles} />
+            <SbSteps images={sbImages.slice(2, 5)} />
+            <SbPlan />
+            <SbGift image={refImage(product.giftImage?.reference)} maxSave={maxSave} onShop={scrollToBundles} />
             <Videos
               videos={videos}
               title="Watch the treat hunt"
               lede="Scratch, sniff, scratch again. Every pass files their nails a little shorter."
               label="Scratch board video"
             />
-            <ScratchCompare productImage={productImage} />
-            <ScratchWho images={fieldImages(product.whereImages)} />
-            <ScratchBenefits />
-            <ScratchHow />
-            <ScratchGift image={refImage(product.giftImage?.reference)} maxSave={maxSave} onShop={scrollToBundles} />
-            <ScratchSpecs images={fieldImages(product.specImages)} boxImage={refImage(product.boxImage?.reference)} />
-            <ScratchTips />
+            <SbCompare productImage={cutout} />
+            <SbDetails image={refImage(product.boxImage?.reference)} />
             <Reviews
               reviews={reviews}
               productTitle={product.title}
               summary={rating}
-              eyebrow="Happy paws"
+              eyebrow="What dog parents say"
               notice={SCRATCH_REVIEWS_ARE_SAMPLES ? "Preview: sample reviews, to be replaced with real customer reviews before launch." : undefined}
             />
-            <ScratchGuarantee />
-            <ScratchFaq />
-            <ScratchFinal productImage={productImage} maxSave={maxSave} onShop={scrollToBundles} />
+            <SbGuarantee />
+            <SbFaq />
+            <SbFinal image={sbImages[5]} maxSave={maxSave} onShop={scrollToBundles} />
           </main>
           <LpFooter />
           <ScratchStickyBar productImage={productImage} maxSave={maxSave} onShop={scrollToBundles} />
