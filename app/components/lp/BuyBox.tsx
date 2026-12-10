@@ -34,7 +34,8 @@ function useReceiveBy(days: number) {
 
 /** Hero copy for a product other than the PekkaBug. Without it the PekkaBug copy shows. */
 export type BuyBoxCopy = {
-  headline: string;
+  /** Big line above the sub text. Leave out to show the Shopify product title there instead. */
+  headline?: string;
   sub: ReactNode;
   ticks: string[];
   /** Small questions under the buy button. */
@@ -85,11 +86,11 @@ export function BuyBox({
   return (
     <div className="buy">
       {/* The product name stays the page's one H1 for SEO and screen readers; the star rating sits in its place. */}
-      <h1 className="sr-only">{productTitle}</h1>
+      {copy && !copy.headline ? null : <h1 className="sr-only">{productTitle}</h1>}
       <RatingLink summary={rating} linked={ratingLinked} />
       {copy ? (
         <>
-          <p className="headline">{copy.headline}</p>
+          {copy.headline ? <p className="headline">{copy.headline}</p> : <h1 className="headline">{productTitle}</h1>}
           <p className="sub">{copy.sub}</p>
           <ul className="ticks">
             {copy.ticks.map((tick) => (
