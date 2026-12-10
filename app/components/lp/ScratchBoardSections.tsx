@@ -104,7 +104,7 @@ export function PromptSlot({
 /* ------------------------------------------------------------------ hero */
 
 export const SCRATCH_HERO: BuyBoxCopy = {
-  headline: "Scratch. Slide. Snack.",
+  // No headline: the hero shows the product title from Shopify.
   sub: (
     <>
       <b>The treat-powered scratch board</b> that lets your dog file their own nails, a little with every scratch. No
