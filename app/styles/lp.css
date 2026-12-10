@@ -484,3 +484,4 @@ html:has(dialog.drawer[open]){overflow:hidden}
   .lp .rv{grid-template-columns:1fr auto;grid-template-areas:"who date" "main main";gap:14px 12px;padding:24px 0}
   .lp .rv-big{font-size:48px}
 }
+.lp .rv-notice{display:inline-block;margin:10px auto 0;padding:6px 12px;border:1px dashed var(--muted);border-radius:8px;font-size:13px;color:var(--muted)}

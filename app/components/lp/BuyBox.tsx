@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { BRAND } from "~/lib/brand";
 import { RETURN_DAYS, SALE_NAME, SHIPPING } from "~/lib/lp-config";
@@ -32,7 +32,17 @@ function useReceiveBy(days: number) {
   return label;
 }
 
+/** Hero copy for a product other than the PekkaBug. Without it the PekkaBug copy shows. */
+export type BuyBoxCopy = {
+  headline: string;
+  sub: ReactNode;
+  ticks: string[];
+  /** Small questions under the buy button. */
+  details: Array<{ q: string; a: ReactNode }>;
+};
+
 type BuyBoxProps = {
+  copy?: BuyBoxCopy;
   productTitle: string;
   rating: ReviewSummary | null;
   /** True when the reviews section is on the page, so the rating can link to it. */
@@ -50,6 +60,7 @@ type BuyBoxProps = {
 };
 
 export function BuyBox({
+  copy,
   productTitle,
   rating,
   ratingLinked,
@@ -74,17 +85,31 @@ export function BuyBox({
       {/* The product name stays the page's one H1 for SEO and screen readers; the star rating sits in its place. */}
       <h1 className="sr-only">{productTitle}</h1>
       <RatingLink summary={rating} linked={ratingLinked} />
-      <p className="headline">The screen that sends kids outside.</p>
-      <p className="sub">
-        <b>The hands-on STEM explorer for ages 3–12</b> that turns curiosity into real outdoor discovery, with a bendy,
-        lit-up camera that peeks where little eyes can&apos;t.
-      </p>
-      <ul className="ticks">
-        <li>Swaps Tablet Time For Backyard Time</li>
-        <li>Sparks Real Hands-On Science</li>
-        <li>Adventure-Ready Family Fun</li>
-        <li>Capture &amp; Keep Every Discovery</li>
-      </ul>
+      {copy ? (
+        <>
+          <p className="headline">{copy.headline}</p>
+          <p className="sub">{copy.sub}</p>
+          <ul className="ticks">
+            {copy.ticks.map((tick) => (
+              <li key={tick}>{tick}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <p className="headline">The screen that sends kids outside.</p>
+          <p className="sub">
+            <b>The hands-on STEM explorer for ages 3–12</b> that turns curiosity into real outdoor discovery, with a
+            bendy, lit-up camera that peeks where little eyes can&apos;t.
+          </p>
+          <ul className="ticks">
+            <li>Swaps Tablet Time For Backyard Time</li>
+            <li>Sparks Real Hands-On Science</li>
+            <li>Adventure-Ready Family Fun</li>
+            <li>Capture &amp; Keep Every Discovery</li>
+          </ul>
+        </>
+      )}
 
       <div className="bundle-title">{saleActive ? `${SALE_NAME} bundles: buy more, save more` : "Bundle & save: buy more, save more"}</div>
       {saleActive ? (
@@ -168,34 +193,45 @@ export function BuyBox({
         </span>
       </div>
 
-      <details className="acc">
-        <summary>How does it work?</summary>
-        <div className="in">
-          Switch it on and the screen shows live video straight away. Bend the cable into any hole or puddle, tap the
-          light button to brighten dark spots, and press once to take a photo or video. No app, no Wi-Fi, no phone
-          needed.
-        </div>
-      </details>
-      <details className="acc">
-        <summary>What age is it best for?</summary>
-        <div className="in">
-          Made for ages 3–12. Under-5s usually need a grown-up to help aim the cable at first. Older kids run their own
-          expeditions and love filming what they find.
-        </div>
-      </details>
-      <details className="acc">
-        <summary>What&apos;s in the box?</summary>
-        <div className="in">
-          <ul>
-            <li>{BRAND.name} PekkaBug (2.4&quot; screen, 31&quot; bendy cable)</li>
-            <li>USB-C charging cable</li>
-            <li>Instruction manual</li>
-          </ul>
-          <p className="in-note">
-            microSD card sold separately.{addon ? " Add one above to save photos and videos." : ""}
-          </p>
-        </div>
-      </details>
+      {copy ? (
+        copy.details.map((item) => (
+          <details className="acc" key={item.q}>
+            <summary>{item.q}</summary>
+            <div className="in">{item.a}</div>
+          </details>
+        ))
+      ) : (
+        <>
+          <details className="acc">
+            <summary>How does it work?</summary>
+            <div className="in">
+              Switch it on and the screen shows live video straight away. Bend the cable into any hole or puddle, tap the
+              light button to brighten dark spots, and press once to take a photo or video. No app, no Wi-Fi, no phone
+              needed.
+            </div>
+          </details>
+          <details className="acc">
+            <summary>What age is it best for?</summary>
+            <div className="in">
+              Made for ages 3–12. Under-5s usually need a grown-up to help aim the cable at first. Older kids run their own
+              expeditions and love filming what they find.
+            </div>
+          </details>
+          <details className="acc">
+            <summary>What&apos;s in the box?</summary>
+            <div className="in">
+              <ul>
+                <li>{BRAND.name} PekkaBug (2.4&quot; screen, 31&quot; bendy cable)</li>
+                <li>USB-C charging cable</li>
+                <li>Instruction manual</li>
+              </ul>
+              <p className="in-note">
+                microSD card sold separately.{addon ? " Add one above to save photos and videos." : ""}
+              </p>
+            </div>
+          </details>
+        </>
+      )}
     </div>
   );
 }

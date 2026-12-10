@@ -103,3 +103,36 @@ export const HERO_RATING: { average: number; count: number } | null = { average:
  * The cart itself (drawer, /cart page, header cart button) works either way.
  */
 export const BUY_BUTTON_GOES_TO_CHECKOUT: boolean = true;
+
+/* ------------------------------------------------------------ scratch board */
+
+/** Handle of the dog nail scratch board product in Shopify. /lp/scratch-board shows its own page. */
+export const SCRATCH_BOARD_HANDLE = "scratch-board";
+
+/**
+ * Bundle picker for the scratch board. Display only, like BUNDLE_TIERS: the
+ * automatic discounts on the scratch-board product in Shopify admin must use the
+ * same percentages and minimum quantities. TODO: confirm 10% / 15% match the store.
+ */
+export const SCRATCH_BUNDLE_TIERS: BundleTier[] = [
+  { quantity: 1, title: "1 Scratch Board", subtitle: "For one happy pup", discountPercent: 0 },
+  { quantity: 2, title: "2 Scratch Boards", subtitle: "One to keep, one to gift", flag: "Gift pack", discountPercent: 10 },
+  { quantity: 3, title: "3 Scratch Boards", subtitle: "Multi-dog homes", flag: "Best value", discountPercent: 15 },
+];
+
+export const SCRATCH_DEFAULT_BUNDLE_QUANTITY = 1;
+
+export const SCRATCH_MARQUEE = [
+  "Files nails naturally",
+  "Hidden treat box",
+  "No clippers",
+  "No buzzing grinder",
+  "Replaceable sandpaper",
+  "Small to large dogs",
+  `${RETURN_DAYS}-day money-back`,
+];
+
+/** Bundle tiers for a product handle (cart nudges use the line's product). */
+export function bundleTiersFor(handle: string | null | undefined): BundleTier[] {
+  return handle === SCRATCH_BOARD_HANDLE ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
+}
