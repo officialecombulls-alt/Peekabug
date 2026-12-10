@@ -587,3 +587,7 @@ html:has(dialog.drawer[open]){overflow:hidden}
 .lp .loop-video::-webkit-media-controls{display:none!important}
 .lp .sb-step .txt{padding:26px 26px 28px}
 .lp.sb .split .media.r-4-5:has(.loop-video){background:var(--sand)}
+/* Scratch board: section images and the loop video keep their own shape, uncropped. */
+.lp.sb .media:has(>img.nat),.lp.sb .media:has(>.loop-video){aspect-ratio:auto}
+.lp.sb .media>img.nat{display:block;width:100%;height:auto}
+.lp.sb .media>.loop-video{height:auto;aspect-ratio:1/1}

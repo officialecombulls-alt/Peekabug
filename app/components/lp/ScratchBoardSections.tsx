@@ -6,7 +6,7 @@ import { RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
 import { SB_TREAT_VIDEO } from "~/lib/scratch-board-images";
 
 import type { BuyBoxCopy } from "./BuyBox";
-import { LpArt, type LpImage } from "./LpArt";
+import type { LpImage } from "./LpArt";
 
 /**
  * Sections of the dog nail scratch board page (/lp/scratch-board), in its own
@@ -58,7 +58,26 @@ export function PromptSlot({
   sizes?: string;
 }) {
   const [copied, setCopied] = useState(false);
-  if (image?.url) return <LpArt image={image} ratio={ratio} widths={widths} sizes={sizes} alt={label} />;
+  if (image?.url) {
+    // Whole image at its own shape, never cropped (on phones too).
+    const usable = image.width ? widths.filter((w) => w <= image.width!) : widths;
+    const list = usable.length ? usable : [image.width ?? widths[0]];
+    const src = (width: number) => shopifyImageUrl(image.url, { width });
+    const fallback = list[Math.min(1, list.length - 1)];
+    return (
+      <img
+        className="nat"
+        src={src(fallback)}
+        srcSet={list.map((w) => `${src(w)} ${w}w`).join(", ")}
+        sizes={sizes}
+        width={image.width ?? undefined}
+        height={image.height ?? undefined}
+        alt={image.altText || label}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
   const shape = ratio === 1 ? "1:1" : ratio === 4 / 5 ? "4:5" : ratio === 16 / 10 ? "16:10" : ratio === 4 / 3 ? "4:3" : "";
   return (
     <div className="pbox" style={{ aspectRatio: String(ratio) }}>
@@ -144,6 +163,8 @@ function LoopVideo({ src, label }: { src: string; label: string }) {
       ref={ref}
       className="loop-video"
       src={src}
+      width={720}
+      height={720}
       autoPlay
       loop
       muted
