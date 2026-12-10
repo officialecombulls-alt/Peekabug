@@ -39,6 +39,8 @@ export type BuyBoxCopy = {
   ticks: string[];
   /** Small questions under the buy button. */
   details: Array<{ q: string; a: ReactNode }>;
+  /** Button text while the bundle is being added, e.g. "Adding...". */
+  busyLabel?: string;
 };
 
 type BuyBoxProps = {
@@ -160,7 +162,9 @@ export function BuyBox({
         <span>{receiveBy ? <>Order now, receive by <b>{receiveBy}</b></> : <>Ships fast from our warehouse</>}</span>
       </div>
       <button type="button" className="btn btn-buy" id="atc" onClick={onBuy} disabled={!available || busy}>
-        {available ? (
+        {busy && copy?.busyLabel ? (
+          <span>{copy.busyLabel}</span>
+        ) : available ? (
           <span>Add to cart{selected ? ` · ${formatMoney(total, selected.currencyCode)}` : ""}</span>
         ) : (
           <span>Sold out</span>

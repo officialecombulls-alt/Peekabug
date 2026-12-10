@@ -184,6 +184,7 @@ export function Reviews({
 }: {
   reviews: Review[];
   productTitle: string;
+  /** Small label above the heading; pass "" to hide it. */
   eyebrow?: string;
   /** Small note under the heading, e.g. that the reviews shown are placeholders. */
   notice?: string;
@@ -221,7 +222,7 @@ export function Reviews({
     <section className="section bg-cream" id="reviews">
       <div className="wrap">
         <div className="center head head-tight">
-          <span className="eyebrow">{eyebrow}</span>
+          {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
           <h2>Customer reviews</h2>
           {notice ? <p className="rv-notice">{notice}</p> : null}
         </div>

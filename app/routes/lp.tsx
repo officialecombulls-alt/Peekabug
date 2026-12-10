@@ -50,6 +50,7 @@ import {
   SCRATCH_BOARD_HANDLE,
   SCRATCH_BUNDLE_TIERS,
   SCRATCH_DEFAULT_BUNDLE_QUANTITY,
+  SCRATCH_RATING,
 } from "~/lib/lp-config";
 import {
   LP_BOX_IMAGE,
@@ -61,6 +62,13 @@ import {
 } from "~/lib/lp-images";
 import { trackMetaAddToCart } from "~/lib/meta-pixel";
 import { formatMoney } from "~/lib/money";
+import {
+  SB_COMPARE_IMAGE,
+  SB_DETAILS_IMAGE,
+  SB_FINAL_IMAGE,
+  SB_GIFT_IMAGE,
+  SB_SANDPAPER_IMAGE,
+} from "~/lib/scratch-board-images";
 import { SCRATCH_BOARD_REVIEWS, SCRATCH_REVIEWS_ARE_SAMPLES } from "~/lib/scratch-board-reviews";
 import { productPageMeta } from "~/lib/seo";
 import { storefrontClientContext } from "~/lib/storefront";
@@ -402,11 +410,11 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const productShot = cutout ?? product.images.nodes[0] ?? null;
   const videos = fieldVideos(product.videos);
   /** One rating for the hero line and the reviews summary, so they always match. */
-  const rating = isScratch ? reviewSummary(reviews) : (HERO_RATING ?? reviewSummary(reviews));
+  const rating = isScratch ? (SCRATCH_RATING ?? reviewSummary(reviews)) : (HERO_RATING ?? reviewSummary(reviews));
 
   if (isScratch) {
     const productImage = cutout ?? product.images.nodes[0] ?? null;
-    /** Section images, in order: treat hunt, sandpapers, 3 steps, final (metafield custom.lp_where_images). */
+    /** Section images, in order: spare sandpapers, final (metafield custom.lp_where_images). */
     const sbImages = fieldImages(product.whereImages);
     return (
       <SaleContext.Provider value={saleActive}>
@@ -434,30 +442,30 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
                 available={Boolean(variantNode?.availableForSale)}
               />
             </section>
-            <SbTreatHunt image={sbImages[0]} onShop={scrollToBundles} />
+            <SbTreatHunt onShop={scrollToBundles} />
             <SbWhy />
-            <SbSandpapers image={sbImages[1]} onShop={scrollToBundles} />
-            <SbSteps images={sbImages.slice(2, 5)} />
+            <SbSandpapers image={sbImages[0]?.url ? sbImages[0] : SB_SANDPAPER_IMAGE} onShop={scrollToBundles} />
+            <SbSteps />
             <SbPlan />
-            <SbGift image={refImage(product.giftImage?.reference)} maxSave={maxSave} onShop={scrollToBundles} />
+            <SbGift image={refImage(product.giftImage?.reference) ?? SB_GIFT_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />
             <Videos
               videos={videos}
               title="Watch the treat hunt"
               lede="Scratch, sniff, scratch again. Every pass files their nails a little shorter."
               label="Scratch board video"
             />
-            <SbCompare productImage={cutout} />
-            <SbDetails image={refImage(product.boxImage?.reference)} />
+            <SbCompare productImage={cutout ?? SB_COMPARE_IMAGE} />
+            <SbDetails image={refImage(product.boxImage?.reference) ?? SB_DETAILS_IMAGE} />
             <Reviews
               reviews={reviews}
               productTitle={product.title}
               summary={rating}
-              eyebrow="What dog parents say"
+              eyebrow=""
               notice={SCRATCH_REVIEWS_ARE_SAMPLES ? "Preview: sample reviews, to be replaced with real customer reviews before launch." : undefined}
             />
             <SbGuarantee />
             <SbFaq />
-            <SbFinal image={sbImages[5]} maxSave={maxSave} onShop={scrollToBundles} />
+            <SbFinal image={sbImages[1]?.url ? sbImages[1] : SB_FINAL_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />
           </main>
           <LpFooter />
           <ScratchStickyBar productImage={productImage} maxSave={maxSave} onShop={scrollToBundles} />

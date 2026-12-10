@@ -120,7 +120,14 @@ export const SCRATCH_BUNDLE_TIERS: BundleTier[] = [
   { quantity: 3, title: "3 Scratch Boards", subtitle: "Multi-dog homes", flag: "Best value", discountPercent: 15 },
 ];
 
-export const SCRATCH_DEFAULT_BUNDLE_QUANTITY = 1;
+export const SCRATCH_DEFAULT_BUNDLE_QUANTITY = 2;
+
+/**
+ * Fixed star rating for the scratch board's hero line and reviews summary.
+ * TEST VALUE for the preview: replace with the real average and count (or null to
+ * calculate from the reviews on the page) before this goes to the main branch.
+ */
+export const SCRATCH_RATING: { average: number; count: number } | null = { average: 4.7, count: 897 };
 
 /** Bundle tiers for a product handle (cart nudges use the line's product). */
 export function bundleTiersFor(handle: string | null | undefined): BundleTier[] {

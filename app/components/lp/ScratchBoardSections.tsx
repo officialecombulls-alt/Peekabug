@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BRAND } from "~/lib/brand";
 import { shopifyImageUrl } from "~/lib/image";
 import { RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
+import { SB_TREAT_VIDEO } from "~/lib/scratch-board-images";
 
 import type { BuyBoxCopy } from "./BuyBox";
 import { LpArt, type LpImage } from "./LpArt";
@@ -12,11 +13,10 @@ import { LpArt, type LpImage } from "./LpArt";
  * colour theme (`.lp.sb` in lp.css: deep teal, honey wood, cream and the board's
  * red pull tab, Fraunces headings).
  *
- * Image slots: until an image is uploaded, each slot is an empty box showing the
- * AI image prompt for it. Slots read the scratch-board product's metafields:
- *   custom.lp_where_images (list of files, in this order):
- *     1 treat hunt · 2 spare sandpapers · 3–5 how-it-works steps · 6 final call to action
- *   custom.lp_gift_image → gift · custom.lp_box_image → size & details
+ * Image slots: the product's metafield image when set in Shopify admin, else
+ * the defaults in lib/scratch-board-images.ts, else an empty box with an AI prompt.
+ *   custom.lp_where_images (list, in order): 1 spare sandpapers · 2 final call to action
+ *   custom.lp_gift_image → gift · custom.lp_box_image → details · custom.lp_cutout → comparison
  *
  * Product facts to confirm with the supplier before launch are marked TODO.
  */
@@ -30,11 +30,7 @@ const BOARD =
   "a bone-shaped dog nail scratch board (14 × 7.5 in) made of layered light birch plywood with a black sandpaper top and a slide-out wooden treat drawer with a small red pull tab";
 
 export const SB_PROMPTS = {
-  treatHunt: `${STYLE} Top-down close-up of a golden retriever's front paw scratching ${BOARD}; the drawer is half open showing small brown treats. Square-ish 4:5 crop.`,
   sandpapers: `${STYLE} Flat lay on a cream linen surface: ${BOARD} next to two spare black bone-shaped sandpaper sheets, neatly arranged, top-down view. 4:5 crop.`,
-  step1: `${STYLE} Close-up of a person's hand pulling the red tab to slide open the treat drawer of ${BOARD} and dropping in small dog treats. 1:1 crop.`,
-  step2: `${STYLE} Owner kneeling on the floor gently guiding a beagle's front paw onto ${BOARD}, both relaxed and happy. 1:1 crop.`,
-  step3: `${STYLE} A happy cockapoo scratching ${BOARD} on its own in a bright living room while the owner smiles in the background on the sofa. 1:1 crop.`,
   gift: `${STYLE} Festive living room with a softly lit Christmas tree in the background: ${BOARD} wrapped with a dark green ribbon and a small sprig of holly, a curious labrador sniffing it. 4:5 crop.`,
   size: `${STYLE} Clean studio shot on a warm cream background: ${BOARD} at a slight angle with the drawer open, plus subtle dimension lines showing 14.17 in long and 7.48 in wide. 16:10 crop.`,
   final: `${STYLE} A content golden retriever lying next to ${BOARD} on a cream rug, looking up at the camera, treats in the open drawer. 4:5 crop.`,
@@ -102,6 +98,7 @@ export const SCRATCH_HERO: BuyBoxCopy = {
     "No Clippers, No Buzzing, No Stress",
     "2 Spare Sandpapers In Every Box",
   ],
+  busyLabel: "Adding...",
   details: [
     {
       q: "How does it work?",
@@ -128,12 +125,46 @@ export const SCRATCH_HERO: BuyBoxCopy = {
 
 /* ------------------------------------------------------------ treat hunt */
 
-export function SbTreatHunt({ image, onShop }: { image: LpImage; onShop: (event: React.MouseEvent) => void }) {
+/**
+ * Looping background video: muted, no controls, can't be paused or selected.
+ * `muted` is also set on the element itself, because React doesn't render the
+ * attribute on the server and mobile browsers only autoplay muted video.
+ */
+function LoopVideo({ src, label }: { src: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.muted = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    void video.play().catch(() => {});
+  }, []);
+  return (
+    <video
+      ref={ref}
+      className="loop-video"
+      src={src}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="metadata"
+      disablePictureInPicture
+      disableRemotePlayback
+      controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
+      tabIndex={-1}
+      aria-label={label}
+      onContextMenu={(event) => event.preventDefault()}
+    />
+  );
+}
+
+export function SbTreatHunt({ onShop }: { onShop: (event: React.MouseEvent) => void }) {
   return (
     <section className="section bg-sand" id="how-it-works">
       <div className="wrap split">
         <div className="media r-4-5">
-          <PromptSlot image={image} prompt={SB_PROMPTS.treatHunt} ratio={4 / 5} label="Treat hunt" />
+          <LoopVideo src={SB_TREAT_VIDEO} label="A dog scratching the board to reach the treats in the drawer" />
         </div>
         <div>
           <span className="eyebrow">Hidden treat box</span>
@@ -227,12 +258,12 @@ export function SbSandpapers({ image, onShop }: { image: LpImage; onShop: (event
 /* -------------------------------------------------------------- 3 steps */
 
 const STEPS = [
-  { title: "Fill the treat box", text: "Pull the red tab, drop in a few favourite treats and slide the drawer shut.", key: "step1" },
-  { title: "Show them the trick", text: "Guide a front paw onto the board. When they scratch, open the drawer and reward them.", key: "step2" },
-  { title: "Make it a habit", text: "A few minutes a day, always ending on a treat. Soon it's their favourite game.", key: "step3" },
-] as const;
+  { title: "Fill the treat box", text: "Pull the red tab, drop in a few favourite treats and slide the drawer shut." },
+  { title: "Show them the trick", text: "Guide a front paw onto the board. When they scratch, open the drawer and reward them." },
+  { title: "Make it a habit", text: "A few minutes a day, always ending on a treat. Soon it's their favourite game." },
+];
 
-export function SbSteps({ images }: { images: LpImage[] }) {
+export function SbSteps() {
   return (
     <section className="section bg-sand">
       <div className="wrap">
@@ -243,17 +274,7 @@ export function SbSteps({ images }: { images: LpImage[] }) {
         </div>
         <div className="sb-steps">
           {STEPS.map((step, index) => (
-            <article className="sb-step" key={step.key}>
-              <div className="media r-1-1">
-                <PromptSlot
-                  image={images[index]}
-                  prompt={SB_PROMPTS[step.key]}
-                  ratio={1}
-                  label={`Step ${index + 1}`}
-                  widths={[360, 540, 720]}
-                  sizes="(max-width: 760px) 100vw, 380px"
-                />
-              </div>
+            <article className="sb-step" key={step.title}>
               <div className="txt">
                 <span className="num">0{index + 1}</span>
                 <h3>{step.title}</h3>
