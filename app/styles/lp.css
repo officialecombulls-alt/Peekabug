@@ -484,3 +484,110 @@ html:has(dialog.drawer[open]){overflow:hidden}
   .lp .rv{grid-template-columns:1fr auto;grid-template-areas:"who date" "main main";gap:14px 12px;padding:24px 0}
   .lp .rv-big{font-size:48px}
 }
+.lp .rv-notice{display:inline-block;margin:10px auto 0;padding:6px 12px;border:1px dashed var(--muted);border-radius:8px;font-size:13px;color:var(--muted)}
+
+/* ================= Scratch board theme (.lp.sb) =================
+ * Colours from the product photos: deep teal labels, honey birch wood, cream,
+ * black sandpaper and the red pull tab (buttons and sale tags). Fraunces headings.
+ */
+@font-face{font-family:'Fraunces';font-style:normal;font-display:swap;font-weight:500 700;src:url(/fonts/fraunces-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.lp.sb{
+  --forest:#134A47;--forest-2:#1D615D;--deep:#0C3432;--leaf:#D9A066;--leaf-soft:#F4E6D3;
+  --sun:#C43D2E;--sun-dark:#952C21;--cream:#FBF7EF;--sand:#F2EADC;--ladybug:#C43D2E;
+  --ink:#1F2B2B;--muted:#5D6866;--line:#E7DECF;--serif:'Fraunces',Georgia,'Times New Roman',serif;
+  background:var(--cream)
+}
+.lp.sb h1,.lp.sb h2,.lp.sb h3,.lp.sb .headline,.lp.sb .rv-big{font-family:var(--serif);letter-spacing:-.01em}
+.lp.sb h2,.lp.sb .headline{font-weight:600}
+.lp.sb h3{font-weight:600;font-size:20px}
+.lp.sb .section{padding:84px 0}
+.lp.sb .bg-cream,.lp.sb .bg-sand{background:var(--sand)}
+.lp.sb .bg-forest{background:var(--forest);color:#D5E4E1}
+.lp.sb .bg-forest h2,.lp.sb .bg-forest h3{color:var(--cream)}
+.lp.sb .eyebrow{color:var(--forest);background:var(--leaf-soft)}
+.lp.sb .eyebrow-dark{color:var(--cream);background:rgba(255,255,255,.12)}
+.lp.sb .lede-dark{color:#C3D6D2}
+.lp.sb header.site{background:var(--cream)}
+.lp.sb .announce{background:var(--sun)}
+.lp.sb .announce b{color:#FFE2C2}
+/* hero */
+.lp.sb .headline{font-size:clamp(34px,4vw,52px);line-height:1.05;color:var(--forest)}
+.lp.sb .gallery .slide,.lp.sb .gallery img{border-radius:18px}
+.lp.sb .ticks li::before{background:var(--forest) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' stroke='%23FBF7EF' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.lp.sb .ticks-dark li{color:#E4EEEC}
+.lp.sb .ticks-dark li::before{background-color:var(--leaf)}
+.lp.sb .bundle{background:#fff}
+.lp.sb .bundle.on{border-color:var(--forest);background:#F3F8F7}
+.lp.sb .bundle .flag{background:var(--forest);color:var(--cream)}
+.lp.sb .eta{background:var(--leaf-soft)}
+.lp.sb .btn-buy:hover{background:#D24A3A}
+.lp.sb .btn-inline{width:auto;padding:16px 34px}
+.lp.sb .btn-ghost{background:transparent}
+/* splits */
+.lp.sb .split .media,.lp.sb .sb-step .media,.lp.sb .box .media{border-radius:var(--r);overflow:hidden}
+.lp.sb .split .ticks{margin:6px 0 28px}
+/* why (dark cards) */
+.lp.sb .benefits-dark .ben{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.lp.sb .benefits-dark .ben .icn{background:rgba(255,255,255,.1)}
+.lp.sb .benefits-dark .ben p{color:#BFD3CF}
+/* steps */
+.lp .sb-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.lp .sb-step{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.lp .sb-step .media{border-radius:0}
+.lp .sb-step .txt{padding:20px 22px 24px}
+.lp .sb-step .num{display:block;font:600 14px var(--serif);color:var(--sun);margin-bottom:6px}
+.lp .sb-step p{font-size:15px;font-weight:300;color:var(--muted);margin:0}
+/* 7-day plan */
+.lp .plan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:12px;counter-reset:none}
+.lp .plan li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 14px;display:flex;flex-direction:column;gap:6px}
+.lp .plan .day{align-self:flex-start;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);background:var(--forest);padding:3px 9px;border-radius:99px}
+.lp .plan b{font:600 16px/1.25 var(--serif);color:var(--forest)}
+.lp .plan .tip{font-size:13.5px;font-weight:300;color:var(--muted);line-height:1.45}
+.lp .plan-note{text-align:center;font-size:14px;color:var(--muted);margin:22px 0 0}
+/* comparison */
+.lp.sb .vs .us.hd{color:var(--leaf)}
+.lp.sb .vs .ic.y{background:var(--leaf);color:var(--deep)}
+/* details */
+.lp .sb-box{margin-top:0}
+.lp .sb-specs{margin:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.lp .sb-specs>div{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.lp .sb-specs dt{font-weight:600;color:var(--forest)}
+.lp .sb-specs dd{margin:0;color:var(--ink);font-weight:300}
+/* guarantee, final, sticky */
+.lp.sb .guarantee{background:#fff}
+.lp.sb .seal{background:var(--leaf-soft)}
+.lp.sb .sb-final h2{font-size:clamp(32px,3.8vw,48px)}
+.lp .sb-final-note{font-size:13.5px;color:var(--muted);margin:16px 0 0}
+.lp.sb .sticky{background:var(--cream)}
+.lp .sb-sticky-img{border-radius:10px}
+/* empty image slot with its AI prompt */
+.lp .pbox{position:relative;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px;
+  border:2px dashed #CDBFA8;border-radius:inherit;background:repeating-linear-gradient(135deg,#FBF7EF 0 14px,#F6EFE3 14px 28px);color:var(--ink);overflow:hidden}
+.lp .pbox-tag{align-self:flex-start;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--forest);padding:4px 10px;border-radius:99px}
+.lp .pbox-prompt{margin:0;font-size:13px;line-height:1.5;color:#4B5553;overflow:auto;max-height:70%}
+.lp .pbox-copy{align-self:flex-start;font:600 12.5px var(--font);color:var(--forest);background:#fff;border:1.5px solid var(--forest);border-radius:99px;padding:6px 14px;cursor:pointer}
+.lp .bg-forest .pbox{border-color:rgba(255,255,255,.35);background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 14px,rgba(255,255,255,.02) 14px 28px)}
+.lp .bg-forest .pbox-prompt{color:#D5E4E1}
+.lp .bg-forest .pbox-tag{background:var(--leaf);color:var(--deep)}
+@media (max-width:1100px){.lp .plan{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:960px){
+  .lp.sb .split-rev>div:first-child{order:2}
+}
+@media (max-width:760px){
+  .lp .sb-steps{grid-template-columns:1fr}
+  .lp .plan{grid-template-columns:1fr 1fr}
+  .lp.sb .section{padding:60px 0}
+  .lp.sb .btn-inline{width:100%}
+  .lp .sb-specs>div{grid-template-columns:100px 1fr}
+  .lp .pbox{padding:16px;gap:10px}
+  .lp .pbox-prompt{font-size:12.5px}
+}
+.lp.sb .box .media,.lp.sb .media{background:transparent}
+.lp .loop-video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-select:none}
+.lp .loop-video::-webkit-media-controls{display:none!important}
+.lp .sb-step .txt{padding:26px 26px 28px}
+.lp.sb .split .media.r-4-5:has(.loop-video){background:var(--sand)}
+/* Scratch board: section images and the loop video keep their own shape, uncropped. */
+.lp.sb .media:has(>img.nat),.lp.sb .media:has(>.loop-video){aspect-ratio:auto}
+.lp.sb .media>img.nat{display:block;width:100%;height:auto}
+.lp.sb .media>.loop-video{height:auto;aspect-ratio:1/1}

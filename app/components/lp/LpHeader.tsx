@@ -1,7 +1,7 @@
 import { CART_DRAWER_ID, openCartDrawer } from "~/lib/cart-drawer";
 import { useCart } from "~/lib/cart";
 import { BRAND } from "~/lib/brand";
-import { BUNDLE_TIERS, SALE_NAME, SHIPPING } from "~/lib/lp-config";
+import { BUNDLE_TIERS, type BundleTier, SALE_NAME, SHIPPING } from "~/lib/lp-config";
 
 import { useSaleActive } from "./Countdown";
 import { Logo } from "./Logo";
@@ -11,10 +11,10 @@ import { Logo } from "./Logo";
  * saving (computed from Shopify prices); after SALE_END it shows the evergreen
  * bundle offer. Words in `.hide-sm` drop on phones so it stays on one line.
  */
-export function LpAnnouncement({ maxSavePercent }: { maxSavePercent: number | null }) {
+export function LpAnnouncement({ maxSavePercent, tiers: allTiers = BUNDLE_TIERS }: { maxSavePercent: number | null; tiers?: BundleTier[] }) {
   const saleActive = useSaleActive();
   const ship = SHIPPING.freeShipping ? <span className="hide-sm"> · Free shipping</span> : null;
-  const tiers = BUNDLE_TIERS.filter((tier) => tier.discountPercent > 0);
+  const tiers = allTiers.filter((tier) => tier.discountPercent > 0);
 
   if (saleActive && maxSavePercent) {
     return (

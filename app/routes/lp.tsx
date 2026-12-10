@@ -11,6 +11,21 @@ import { LpFooter } from "~/components/lp/LpFooter";
 import { LpAnnouncement, LpHeader } from "~/components/lp/LpHeader";
 import { parseReviews, reviewSummary, Reviews } from "~/components/lp/Reviews";
 import {
+  SbCompare,
+  SbDetails,
+  SbFaq,
+  SbFinal,
+  SbGift,
+  SbGuarantee,
+  SbPlan,
+  SbSandpapers,
+  SbSteps,
+  SbTreatHunt,
+  SbWhy,
+  SCRATCH_HERO,
+  ScratchStickyBar,
+} from "~/components/lp/ScratchBoardSections";
+import {
   Benefits,
   Compare,
   ExplorersCode,
@@ -27,7 +42,16 @@ import {
   Where,
 } from "~/components/lp/Sections";
 import { type CartableVariant, useBundleCart } from "~/components/lp/useBundleCart";
-import { BUNDLE_TIERS, DEFAULT_BUNDLE_QUANTITY, HERO_RATING, SALE_END } from "~/lib/lp-config";
+import {
+  BUNDLE_TIERS,
+  DEFAULT_BUNDLE_QUANTITY,
+  HERO_RATING,
+  SALE_END,
+  SCRATCH_BOARD_HANDLE,
+  SCRATCH_BUNDLE_TIERS,
+  SCRATCH_DEFAULT_BUNDLE_QUANTITY,
+  SCRATCH_RATING,
+} from "~/lib/lp-config";
 import {
   LP_BOX_IMAGE,
   LP_GIFT_IMAGE,
@@ -38,6 +62,14 @@ import {
 } from "~/lib/lp-images";
 import { trackMetaAddToCart } from "~/lib/meta-pixel";
 import { formatMoney } from "~/lib/money";
+import {
+  SB_COMPARE_IMAGE,
+  SB_DETAILS_IMAGE,
+  SB_FINAL_IMAGE,
+  SB_GIFT_IMAGE,
+  SB_SANDPAPER_IMAGE,
+} from "~/lib/scratch-board-images";
+import { SCRATCH_BOARD_REVIEWS, SCRATCH_REVIEWS_ARE_SAMPLES } from "~/lib/scratch-board-reviews";
 import { productPageMeta } from "~/lib/seo";
 import { storefrontClientContext } from "~/lib/storefront";
 import type { loader as rootLoader } from "~/root";
@@ -263,8 +295,16 @@ function fieldVideos(field: FileField): LpVideo[] {
 const FALLBACK_DESCRIPTION =
   "A kid-sized snake camera with a bendy 31-inch cable, 8 LED lights and a waterproof tip. Kids peek inside tree holes, ant tunnels and ponds and see what lives there, live on screen.";
 
+const SCRATCH_FALLBACK_DESCRIPTION =
+  "A solid wood dog nail scratch board with a hidden pull-out treat box. Your dog scratches the sandpaper top to reach the treats and files their own nails. No clippers, no stress.";
+
 export function meta({ data }: Route.MetaArgs) {
   if (!data?.product) return [{ title: "PekkaBug" }];
+  if (data.page === "scratch-board") {
+    // Placeholder reviews never go into search results' structured data.
+    const seoReviews = SCRATCH_REVIEWS_ARE_SAMPLES ? [] : data.reviews;
+    return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, SCRATCH_FALLBACK_DESCRIPTION);
+  }
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
 }
 
@@ -278,9 +318,13 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   if (errors?.length) console.error(`Product page query failed: ${errors.map((e) => e.message).join("\n")}`);
   if (!data?.product) throw new Response("Not Found", { status: 404 });
 
+  // The scratch board has its own page and, for now, its own static reviews.
+  const page: "pekkabug" | "scratch-board" = handle === SCRATCH_BOARD_HANDLE ? "scratch-board" : "pekkabug";
+
   return {
+    page,
     product: data.product,
-    reviews: parseReviews(data.reviews?.nodes ?? []),
+    reviews: page === "scratch-board" ? SCRATCH_BOARD_REVIEWS : parseReviews(data.reviews?.nodes ?? []),
     saleActive: Date.now() < SALE_END,
   };
 }
@@ -322,8 +366,12 @@ function scrollToBundles(event?: React.MouseEvent) {
 }
 
 export default function ProductPage({ loaderData }: Route.ComponentProps) {
-  const { product, reviews, saleActive } = loaderData;
-  const addon = useRouteLoaderData<typeof rootLoader>("root")?.addon ?? null;
+  const { page, product, reviews, saleActive } = loaderData;
+  const isScratch = page === "scratch-board";
+  const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
+  // The microSD add-on belongs to the PekkaBug only.
+  const rootAddon = useRouteLoaderData<typeof rootLoader>("root")?.addon ?? null;
+  const addon = isScratch ? null : rootAddon;
 
   const variantNode = product.variants.nodes.find((node) => node.availableForSale) ?? product.variants.nodes[0];
   const variant: LpVariant | undefined = variantNode
@@ -339,9 +387,9 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
       }
     : null;
 
-  const offers = useMemo(() => (variant ? bundleOffers(BUNDLE_TIERS, variant) : []), [variant?.id, variant?.price.amount, variant?.compareAtPrice?.amount]);
+  const offers = useMemo(() => (variant ? bundleOffers(tiers, variant) : []), [tiers, variant?.id, variant?.price.amount, variant?.compareAtPrice?.amount]);
   const maxSave = maxSavePercent(offers);
-  const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
+  const [quantity, setQuantity] = useState(isScratch ? SCRATCH_DEFAULT_BUNDLE_QUANTITY : DEFAULT_BUNDLE_QUANTITY);
   const [addonChecked, setAddonChecked] = useState(false);
   const selected = offers.find((offer) => offer.quantity === quantity) ?? offers[0];
 
@@ -362,7 +410,68 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const productShot = cutout ?? product.images.nodes[0] ?? null;
   const videos = fieldVideos(product.videos);
   /** One rating for the hero line and the reviews summary, so they always match. */
-  const rating = HERO_RATING ?? reviewSummary(reviews);
+  const rating = isScratch ? (SCRATCH_RATING ?? reviewSummary(reviews)) : (HERO_RATING ?? reviewSummary(reviews));
+
+  if (isScratch) {
+    const productImage = cutout ?? product.images.nodes[0] ?? null;
+    /** Section images, in order: spare sandpapers, final (metafield custom.lp_where_images). */
+    const sbImages = fieldImages(product.whereImages);
+    return (
+      <SaleContext.Provider value={saleActive}>
+        <div className="lp sb">
+          <ProductViewedTracker product={product} />
+          <LpAnnouncement maxSavePercent={maxSave} tiers={tiers} />
+          <LpHeader sections={{ videos: videos.length > 0, reviews: true }} />
+          <main id="main-content" tabIndex={-1}>
+            <section className="wrap hero" id="buy">
+              <Gallery cutout={cutout} images={product.images.nodes} title={product.title} />
+              <BuyBox
+                copy={SCRATCH_HERO}
+                productTitle={product.title}
+                rating={rating}
+                ratingLinked
+                offers={offers}
+                selected={selected}
+                onSelect={setQuantity}
+                addon={null}
+                addonChecked={false}
+                onAddonChange={setAddonChecked}
+                onBuy={buy}
+                busy={busy}
+                error={error}
+                available={Boolean(variantNode?.availableForSale)}
+              />
+            </section>
+            <SbTreatHunt onShop={scrollToBundles} />
+            <SbWhy />
+            <SbSandpapers image={sbImages[0]?.url ? sbImages[0] : SB_SANDPAPER_IMAGE} onShop={scrollToBundles} />
+            <SbSteps />
+            <SbPlan />
+            <SbGift image={refImage(product.giftImage?.reference) ?? SB_GIFT_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />
+            <Videos
+              videos={videos}
+              title="Watch the treat hunt"
+              lede="Scratch, sniff, scratch again. Every pass files their nails a little shorter."
+              label="Scratch board video"
+            />
+            <SbCompare productImage={cutout ?? SB_COMPARE_IMAGE} />
+            <SbDetails image={refImage(product.boxImage?.reference) ?? SB_DETAILS_IMAGE} />
+            <Reviews
+              reviews={reviews}
+              productTitle={product.title}
+              summary={rating}
+              eyebrow=""
+            />
+            <SbGuarantee />
+            <SbFaq />
+            <SbFinal image={sbImages[1]?.url ? sbImages[1] : SB_FINAL_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />
+          </main>
+          <LpFooter />
+          <ScratchStickyBar productImage={productImage} maxSave={maxSave} onShop={scrollToBundles} />
+        </div>
+      </SaleContext.Provider>
+    );
+  }
 
   return (
     <SaleContext.Provider value={saleActive}>

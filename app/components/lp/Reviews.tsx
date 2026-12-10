@@ -179,9 +179,15 @@ export function Reviews({
   reviews,
   productTitle,
   summary: summaryOverride,
+  eyebrow = "Explorer reports",
+  notice,
 }: {
   reviews: Review[];
   productTitle: string;
+  /** Small label above the heading; pass "" to hide it. */
+  eyebrow?: string;
+  /** Small note under the heading, e.g. that the reviews shown are placeholders. */
+  notice?: string;
   /** Fixed average and count for the summary (HERO_RATING); otherwise calculated from `reviews`. */
   summary?: ReviewSummary | null;
 }) {
@@ -216,8 +222,9 @@ export function Reviews({
     <section className="section bg-cream" id="reviews">
       <div className="wrap">
         <div className="center head head-tight">
-          <span className="eyebrow">Explorer reports</span>
+          {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
           <h2>Customer reviews</h2>
+          {notice ? <p className="rv-notice">{notice}</p> : null}
         </div>
         <div className="rv-sum">
           <span className="rv-big">{summary ? summary.average.toFixed(1) : "0.0"}</span>

@@ -8,8 +8,8 @@ import { LpArt, type LpImage } from "./LpArt";
 
 /* ---------------------------------------------------------------- marquee */
 
-export function Marquee() {
-  const items = [...MARQUEE, ...MARQUEE];
+export function Marquee({ items: claims = MARQUEE }: { items?: string[] }) {
+  const items = [...claims, ...claims];
   return (
     <div className="marquee" aria-hidden="true">
       <div className="track">
@@ -31,7 +31,17 @@ export type LpVideo = {
 };
 
 /** "See it in action": the videos in metafield custom.lp_videos. Hidden until there is one. */
-export function Videos({ videos }: { videos: LpVideo[] }) {
+export function Videos({
+  videos,
+  title = "Wait until something moves on the screen",
+  lede = "That first \u201cThere\u2019s something IN there!\u201d is the moment parents tell us about.",
+  label = "PekkaBug video",
+}: {
+  videos: LpVideo[];
+  title?: string;
+  lede?: string;
+  label?: string;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   if (!videos.length) return null;
@@ -67,8 +77,8 @@ export function Videos({ videos }: { videos: LpVideo[] }) {
       <div className="wrap">
         <div className="center head">
           <span className="eyebrow">See it in action</span>
-          <h2>Wait until something moves on the screen</h2>
-          <p className="lede">That first &ldquo;There&apos;s something IN there!&rdquo; is the moment parents tell us about.</p>
+          <h2>{title}</h2>
+          <p className="lede">{lede}</p>
         </div>
         <div className="vtrack" ref={trackRef} onScroll={onScroll}>
           {videos.map((video) => (
@@ -79,7 +89,7 @@ export function Videos({ videos }: { videos: LpVideo[] }) {
                 muted
                 preload="none"
                 poster={video.previewImage ? shopifyImageUrl(video.previewImage.url, { width: 480 }) : undefined}
-                aria-label={video.alt || "PekkaBug video"}
+                aria-label={video.alt || label}
               >
                 {video.sources
                   .filter((source) => source.mimeType.startsWith("video/"))

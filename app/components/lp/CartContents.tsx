@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer } from "~/lib/cart-drawer";
 import { shopifyImageUrl } from "~/lib/image";
-import { ADDON_PRODUCT_HANDLE, BUNDLE_TIERS, RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
+import { ADDON_PRODUCT_HANDLE, bundleTiersFor, LP_PRODUCT_HANDLE, RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
 import { formatMoney, type Money } from "~/lib/money";
 
 import { LP_HOME } from "./LpPage";
@@ -110,13 +110,14 @@ function LineItem({ line, isAddon }: { line: CartLine; isAddon: boolean }) {
 function Nudge({ cameraLine, camera }: { cameraLine: CartLine; camera: CartableVariant | null }) {
   const { setQuantity } = useBundleCart();
   const quantity = cameraLine.quantity;
-  const nextTier = BUNDLE_TIERS.find((tier) => tier.quantity === quantity + 1 && tier.discountPercent > 0);
-  const best = BUNDLE_TIERS[BUNDLE_TIERS.length - 1];
+  const tiers = bundleTiersFor(cameraLine.merchandise?.product?.handle);
+  const nextTier = tiers.find((tier) => tier.quantity === quantity + 1 && tier.discountPercent > 0);
+  const best = tiers[tiers.length - 1];
   if (quantity >= best.quantity && best.discountPercent > 0) {
     return (
       <div className="nudge best">
         <span>
-          ✓ Best price unlocked: <b>{best.discountPercent}% off every camera</b>
+          ✓ Best price unlocked: <b>{best.discountPercent}% off every one</b>
         </span>
       </div>
     );
@@ -127,7 +128,8 @@ function Nudge({ cameraLine, camera }: { cameraLine: CartLine; camera: CartableV
       <span>
         {quantity === 1 ? (
           <>
-            Add 1 more PekkaBug and save <b>{nextTier.discountPercent}% on both</b>.
+            Add 1 more {cameraLine.merchandise?.product?.handle === LP_PRODUCT_HANDLE ? "PekkaBug" : "board"} and save{" "}
+            <b>{nextTier.discountPercent}% on both</b>.
           </>
         ) : (
           <>
@@ -226,7 +228,8 @@ export function CartContents({ addon, inDrawer }: { addon: CartableVariant | nul
   }
 
   const sdQuantity = addonLine?.quantity ?? 0;
-  const showUpsell = addon && cameraLine && sdQuantity < cameraLine.quantity;
+  const showUpsell =
+    addon && cameraLine && cameraLine.merchandise?.product?.handle === LP_PRODUCT_HANDLE && sdQuantity < cameraLine.quantity;
 
   return (
     <>
