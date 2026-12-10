@@ -461,7 +461,6 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
               productTitle={product.title}
               summary={rating}
               eyebrow=""
-              notice={SCRATCH_REVIEWS_ARE_SAMPLES ? "Preview: sample reviews, to be replaced with real customer reviews before launch." : undefined}
             />
             <SbGuarantee />
             <SbFaq />

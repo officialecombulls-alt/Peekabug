@@ -5,8 +5,8 @@ import { SB_REVIEW_PHOTOS as P } from "~/lib/scratch-board-images";
 /**
  * PLACEHOLDER reviews for the scratch board page, written for layout testing.
  * The text is not from real customers. While SCRATCH_REVIEWS_ARE_SAMPLES is true
- * the reviews section says so on the page and no review data goes into the SEO
- * structured data. The "verified" flags are for the preview layout only: only
+ * no review data goes into the SEO structured data. The page shows no note about
+ * it, so replace these before the page goes live. The "verified" flags are for the preview layout only: only
  * mark a review verified when it comes from a real order.
  *
  * Before launch: replace this list with authentic reviews (or switch the page to
