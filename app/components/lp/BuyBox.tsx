@@ -50,7 +50,8 @@ export type BuyBoxCopy = {
 export type BuyBoxChoice = {
   handle: string;
   title: string;
-  note: string;
+  about: string;
+  specs: string[];
   image: LpImage;
   price: Money;
   compareAtPrice?: Money | null;
@@ -160,14 +161,40 @@ export function BuyBox({
                     ) : null}
                     {choice.available ? null : <span className="choice-sold">Sold out</span>}
                   </span>
+                  <button
+                    type="button"
+                    className="choice-info"
+                    aria-label={`About ${choice.title}`}
+                    onClick={(event) => {
+                      event.preventDefault(); // don't also pick the card
+                      (document.getElementById(`about-${choice.handle}`) as HTMLDialogElement | null)?.showModal();
+                    }}
+                  >
+                    ?
+                  </button>
                   <span className="t">{choice.title}</span>
-                  <span className="s">{choice.note}</span>
-                  {was ? <span className="save">Save {Math.round((off / Number(was.amount)) * 100)}%</span> : null}
                   <b className="p">{formatMoney(price, choice.price.currencyCode)}</b>
                   {was ? <s>{formatMoney(was.amount, was.currencyCode)}</s> : null}
                 </label>
               );
             })}
+            {choices.map((choice) => (
+              <dialog key={choice.handle} id={`about-${choice.handle}`} className="choice-about" aria-labelledby={`about-${choice.handle}-t`} {...{ closedby: "any" }}>
+                <form method="dialog">
+                  <button className="choice-close" aria-label="Close">×</button>
+                </form>
+                {choice.image?.url ? <img src={shopifyImageUrl(choice.image.url, { width: 800 })} alt={choice.title} loading="lazy" /> : null}
+                <h3 id={`about-${choice.handle}-t`}>{choice.title}</h3>
+                {choice.about ? <p>{choice.about}</p> : null}
+                {choice.specs.length ? (
+                  <ul>
+                    {choice.specs.map((spec) => (
+                      <li key={spec}>{spec}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </dialog>
+            ))}
           </div>
         </>
       ) : (

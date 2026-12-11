@@ -275,6 +275,7 @@ const SB_CHOICE_QUERY = gql(`
       id
       handle
       title
+      description
       vendor
       images(first: 10) {
         nodes {
@@ -387,7 +388,8 @@ export async function loader({ context, params }: Route.LoaderArgs) {
                   vendor: item.vendor,
                   images: item.images.nodes,
                   variants: item.variants.nodes,
-                  note: SCRATCH_CHOICES.find((choice) => choice.handle === item.handle)?.note ?? "",
+                  config: SCRATCH_CHOICES.find((choice) => choice.handle === item.handle),
+                  description: item.description,
                 },
               ]
             : [],
@@ -456,7 +458,6 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
     vendor: product.vendor,
     images: product.images.nodes,
     variants: product.variants.nodes,
-    note: "",
   };
 
   const variantNode = shown.variants.find((node) => node.availableForSale) ?? shown.variants[0];
@@ -524,8 +525,9 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
                   return {
                     handle: choice.handle,
                     title: choice.title,
-                    note: choice.note,
-                    image: choice.images[0] ?? first?.image ?? null,
+                    about: choice.description || choice.config?.about || "",
+                    specs: choice.config?.specs ?? [],
+                    image: choice.config?.image ? { url: choice.config.image, altText: choice.title } : (choice.images[0] ?? first?.image ?? null),
                     price: first?.price ?? { amount: "0", currencyCode: "USD" },
                     compareAtPrice: first?.compareAtPrice ?? null,
                     available: Boolean(first?.availableForSale),
