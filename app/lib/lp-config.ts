@@ -128,12 +128,14 @@ export const SCRATCH_CHOICES: Array<{ handle: string; name: string; about: strin
   {
     handle: "treat-box",
     name: "Treat Box",
+    image: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/Premium_Wooden_Dog_Nail_Scratch_Board.webp?v=1796969814",
     about: "A solid wood scratch board with a treat box built into the base. Use it flat or tilt it to one of three locked angles, then fold it down to store.",
     specs: ["Solid wood", "Treat box at the base", "Lies flat or tilts to 3 locked angles", "Replaceable sandpaper", "Folds flat to store"],
   },
   {
     handle: "rotating-scratch-box",
     name: "Spin Pad",
+    image: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/Round_Wooden_Dog_Puzzle_Feeder.webp?v=1796969814",
     about: "A scratch pad with a rotating treat box. Your dog spins and scratches to uncover treats, and you set how hard it turns.",
     specs: ["Rotating treat turntable", "Adjustable resistance", "80-grit sandpaper", "Non-slip adhesive base", "One size for every dog"],
   },

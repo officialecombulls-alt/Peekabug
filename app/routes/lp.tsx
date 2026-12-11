@@ -21,6 +21,7 @@ import {
   SbSandpapers,
   SbSteps,
   SbTreatHunt,
+  SB_BOARDS,
   SbWhy,
   SCRATCH_HERO,
   ScratchStickyBar,
@@ -504,6 +505,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
     const productImage = cutout ?? product.images.nodes[0] ?? null;
     /** Section images, in order: spare sandpapers, final (metafield custom.lp_where_images). */
     const sbImages = fieldImages(product.whereImages);
+    const board = shown.handle === product.handle ? undefined : SB_BOARDS[shown.handle];
     return (
       <SaleContext.Provider value={saleActive}>
         <div className="lp sb">
@@ -551,20 +553,20 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
                 available={Boolean(variantNode?.availableForSale)}
               />
             </section>
-            <SbTreatHunt onShop={scrollToBundles} />
+            <SbTreatHunt onShop={scrollToBundles} board={board} />
             <SbWhy />
-            <SbSandpapers image={sbImages[0]?.url ? sbImages[0] : SB_SANDPAPER_IMAGE} onShop={scrollToBundles} />
+            <SbSandpapers image={sbImages[0]?.url ? sbImages[0] : SB_SANDPAPER_IMAGE} onShop={scrollToBundles} board={board} />
             <SbSteps />
             <SbPlan />
-            <SbGift image={refImage(product.giftImage?.reference) ?? SB_GIFT_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />
+            <SbGift image={refImage(product.giftImage?.reference) ?? SB_GIFT_IMAGE} maxSave={maxSave} onShop={scrollToBundles} board={board} />
             <Videos
               videos={videos}
               title="Watch the treat hunt"
               lede="Scratch, sniff, scratch again. Every pass files their nails a little shorter."
               label="Scratch board video"
             />
-            <SbCompare productImage={cutout ?? SB_COMPARE_IMAGE} />
-            <SbDetails image={refImage(product.boxImage?.reference) ?? SB_DETAILS_IMAGE} />
+            <SbCompare productImage={cutout ?? SB_COMPARE_IMAGE} board={board} />
+            <SbDetails image={refImage(product.boxImage?.reference) ?? SB_DETAILS_IMAGE} board={board} />
             <Reviews
               reviews={reviews}
               productTitle={product.title}
@@ -573,7 +575,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             />
             <SbGuarantee />
             <SbFaq />
-            <SbFinal image={sbImages[1]?.url ? sbImages[1] : SB_FINAL_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />
+            {board ? null : <SbFinal image={sbImages[1]?.url ? sbImages[1] : SB_FINAL_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />}
           </main>
           <LpFooter />
           <ScratchStickyBar productImage={productImage} maxSave={maxSave} onShop={scrollToBundles} />
