@@ -137,32 +137,34 @@ export function BuyBox({
       {choices ? (
         <>
           <div className="bundle-title">Choose your board</div>
-          <div className="bundles choices" role="radiogroup" aria-label="Choose your board">
+          <div className="choices" role="radiogroup" aria-label="Choose your board">
             {choices.map((choice) => {
               const on = choice.handle === chosen;
-              const was = choice.compareAtPrice && Number(choice.compareAtPrice.amount) > Number(choice.price.amount) ? choice.compareAtPrice : null;
+              const price = Number(choice.price.amount);
+              const was = choice.compareAtPrice && Number(choice.compareAtPrice.amount) > price ? choice.compareAtPrice : null;
+              const off = was ? Number(was.amount) - price : 0;
               return (
-                <label key={choice.handle} className={on ? "bundle choice on" : "bundle choice"}>
-                  <input type="radio" name="choice" value={choice.handle} checked={on} onChange={() => onChoose?.(choice.handle)} />
-                  <span className="dot" />
-                  {choice.image?.url ? (
-                    <img
-                      className="choice-img"
-                      src={shopifyImageUrl(choice.image.url, { width: 128, height: 128, crop: "center" })}
-                      width={64}
-                      height={64}
-                      alt=""
-                    />
-                  ) : null}
-                  <span>
-                    <span className="t">{choice.title}</span>
-                    <br />
-                    <span className="s">{choice.available ? choice.note : "Sold out"}</span>
+                <label key={choice.handle} className={`choice${on ? " on" : ""}${choice.available ? "" : " out"}`}>
+                  <input
+                    type="radio"
+                    name="choice"
+                    value={choice.handle}
+                    checked={on}
+                    disabled={!choice.available}
+                    onChange={() => onChoose?.(choice.handle)}
+                  />
+                  <span className="choice-off">{was ? `${formatMoney(off, choice.price.currencyCode)} OFF` : "\u00a0"}</span>
+                  <span className="choice-pic">
+                    {choice.image?.url ? (
+                      <img src={shopifyImageUrl(choice.image.url, { width: 240, height: 240, crop: "center" })} width={120} height={120} alt="" />
+                    ) : null}
+                    {choice.available ? null : <span className="choice-sold">Sold out</span>}
                   </span>
-                  <span className="p">
-                    <b>{formatMoney(choice.price.amount, choice.price.currencyCode)}</b>
-                    {was ? <s>{formatMoney(was.amount, was.currencyCode)}</s> : null}
-                  </span>
+                  <span className="t">{choice.title}</span>
+                  <span className="s">{choice.note}</span>
+                  {was ? <span className="save">Save {Math.round((off / Number(was.amount)) * 100)}%</span> : null}
+                  <b className="p">{formatMoney(price, choice.price.currencyCode)}</b>
+                  {was ? <s>{formatMoney(was.amount, was.currencyCode)}</s> : null}
                 </label>
               );
             })}
