@@ -2,10 +2,12 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import { BRAND } from "~/lib/brand";
 import { RETURN_DAYS, SALE_NAME, SHIPPING } from "~/lib/lp-config";
-import { formatMoney } from "~/lib/money";
+import { shopifyImageUrl } from "~/lib/image";
+import { formatMoney, type Money } from "~/lib/money";
 
 import type { BundleOffer } from "./bundles";
 import { CountdownText, useSaleActive } from "./Countdown";
+import type { LpImage } from "./LpArt";
 import { RatingLink, type ReviewSummary } from "./Reviews";
 import type { CartableVariant } from "./useBundleCart";
 
@@ -44,8 +46,25 @@ export type BuyBoxCopy = {
   busyLabel?: string;
 };
 
+/** One product in a "Choose your board" picker, shown instead of the bundles. */
+export type BuyBoxChoice = {
+  handle: string;
+  title: string;
+  name: string;
+  about: string;
+  specs: string[];
+  image: LpImage;
+  price: Money;
+  compareAtPrice?: Money | null;
+  available: boolean;
+};
+
 type BuyBoxProps = {
   copy?: BuyBoxCopy;
+  /** Products to choose between; replaces the bundle cards. */
+  choices?: BuyBoxChoice[];
+  chosen?: string;
+  onChoose?: (handle: string) => void;
   productTitle: string;
   rating: ReviewSummary | null;
   /** True when the reviews section is on the page, so the rating can link to it. */
@@ -64,6 +83,9 @@ type BuyBoxProps = {
 
 export function BuyBox({
   copy,
+  choices,
+  chosen,
+  onChoose,
   productTitle,
   rating,
   ratingLinked,
@@ -114,36 +136,102 @@ export function BuyBox({
         </>
       )}
 
-      <div className="bundle-title">{saleActive ? `${SALE_NAME} bundles: buy more, save more` : "Bundle & save: buy more, save more"}</div>
-      {saleActive ? (
-        <p className="sale-clock">
-          Sale ends in <CountdownText fallback="a few days" />
-        </p>
-      ) : null}
-      <div className="bundles" role="radiogroup" aria-label="Choose a bundle">
-        {offers.map((offer) => {
-          const on = offer.quantity === selected?.quantity;
-          return (
-            <label key={offer.quantity} className={on ? "bundle on" : "bundle"}>
-              {offer.flag ? <span className="flag">{offer.flag}</span> : null}
-              <input type="radio" name="bundle" value={offer.quantity} checked={on} onChange={() => onSelect(offer.quantity)} />
-              <span className="dot" />
-              <span>
-                <span className="t">{offer.title}</span>
-                {offer.savePercent ? <span className="save">SAVE {offer.savePercent}%</span> : null}
-                <br />
-                <span className="s">
-                  {offer.quantity > 1 ? `${formatMoney(offer.each, offer.currencyCode)} each` : offer.subtitle}
-                </span>
-              </span>
-              <span className="p">
-                <b>{formatMoney(offer.total, offer.currencyCode)}</b>
-                {offer.wasTotal ? <s>{formatMoney(offer.wasTotal, offer.currencyCode)}</s> : null}
-              </span>
-            </label>
-          );
-        })}
-      </div>
+      {choices ? (
+        <>
+          <div className="bundle-title">Choose your board</div>
+          <div className="choices" role="radiogroup" aria-label="Choose your board">
+            {choices.map((choice) => {
+              const on = choice.handle === chosen;
+              const price = Number(choice.price.amount);
+              const was = choice.compareAtPrice && Number(choice.compareAtPrice.amount) > price ? choice.compareAtPrice : null;
+              const off = was ? Number(was.amount) - price : 0;
+              return (
+                <label key={choice.handle} className={`choice${on ? " on" : ""}${choice.available ? "" : " out"}`}>
+                  <input
+                    type="radio"
+                    name="choice"
+                    value={choice.handle}
+                    checked={on}
+                    disabled={!choice.available}
+                    onChange={() => onChoose?.(choice.handle)}
+                  />
+                  <span className="choice-off">{was ? `${Math.round((off / Number(was.amount)) * 100)}% OFF` : "\u00a0"}</span>
+                  <span className="choice-pic">
+                    {choice.image?.url ? (
+                      <img src={shopifyImageUrl(choice.image.url, { width: 240, height: 240, crop: "center" })} width={120} height={120} alt="" />
+                    ) : null}
+                    {choice.available ? null : <span className="choice-sold">Sold out</span>}
+                  </span>
+                  <button
+                    type="button"
+                    className="choice-info"
+                    aria-label={`About ${choice.title}`}
+                    onClick={(event) => {
+                      event.preventDefault(); // don't also pick the card
+                      (document.getElementById(`about-${choice.handle}`) as HTMLDialogElement | null)?.showModal();
+                    }}
+                  >
+                    ?
+                  </button>
+                  <span className="t">{choice.name}</span>
+                  <b className="p">{formatMoney(price, choice.price.currencyCode)}</b>
+                  {was ? <s>{formatMoney(was.amount, was.currencyCode)}</s> : null}
+                </label>
+              );
+            })}
+            {choices.map((choice) => (
+              <dialog key={choice.handle} id={`about-${choice.handle}`} className="choice-about" aria-labelledby={`about-${choice.handle}-t`} {...{ closedby: "any" }}>
+                <form method="dialog">
+                  <button className="choice-close" aria-label="Close">×</button>
+                </form>
+                {choice.image?.url ? <img src={shopifyImageUrl(choice.image.url, { width: 800 })} alt={choice.title} loading="lazy" /> : null}
+                <h3 id={`about-${choice.handle}-t`}>{choice.title}</h3>
+                {choice.about ? <p>{choice.about}</p> : null}
+                {choice.specs.length ? (
+                  <ul>
+                    {choice.specs.map((spec) => (
+                      <li key={spec}>{spec}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </dialog>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="bundle-title">{saleActive ? `${SALE_NAME} bundles: buy more, save more` : "Bundle & save: buy more, save more"}</div>
+          {saleActive ? (
+            <p className="sale-clock">
+              Sale ends in <CountdownText fallback="a few days" />
+            </p>
+          ) : null}
+          <div className="bundles" role="radiogroup" aria-label="Choose a bundle">
+            {offers.map((offer) => {
+              const on = offer.quantity === selected?.quantity;
+              return (
+                <label key={offer.quantity} className={on ? "bundle on" : "bundle"}>
+                  {offer.flag ? <span className="flag">{offer.flag}</span> : null}
+                  <input type="radio" name="bundle" value={offer.quantity} checked={on} onChange={() => onSelect(offer.quantity)} />
+                  <span className="dot" />
+                  <span>
+                    <span className="t">{offer.title}</span>
+                    {offer.savePercent ? <span className="save">SAVE {offer.savePercent}%</span> : null}
+                    <br />
+                    <span className="s">
+                      {offer.quantity > 1 ? `${formatMoney(offer.each, offer.currencyCode)} each` : offer.subtitle}
+                    </span>
+                  </span>
+                  <span className="p">
+                    <b>{formatMoney(offer.total, offer.currencyCode)}</b>
+                    {offer.wasTotal ? <s>{formatMoney(offer.wasTotal, offer.currencyCode)}</s> : null}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </>
+      )}
 
       {addon ? (
         <label className="addon">

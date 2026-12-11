@@ -36,6 +36,27 @@ export const SCRATCH_BOARD_REVIEWS: Review[] = [
     null,
     { photo: P.tree, verified: true },
   ),
+  // Treat Box and Spin Pad photos second and third, in picker order.
+  review(
+    13,
+    "Jordan P.",
+    5,
+    "2026-12-03",
+    "Love the treat box in the base",
+    "We keep it tilted at the middle angle and our lab goes straight for it when he hears the treat box open. His front nails have never looked this tidy.",
+    null,
+    { photo: { url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/1_1bbce72e-6c98-4598-a8e9-88aa49fd54e2.jpg?v=1797002231", altText: "Dog using the Treat Box scratch board", width: null, height: null }, verified: true },
+  ),
+  review(
+    14,
+    "Alicia T.",
+    5,
+    "2026-12-02",
+    "She spins it for the treats",
+    "Took our corgi two sessions to figure out the rotating box. Now she scratches and spins until every treat is gone, and her nails are filing down nicely.",
+    null,
+    { photo: { url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/2_c8ad28cc-69ee-471b-9058-9e11d153b4d6.jpg?v=1797002233", altText: "Dog using the Spin Pad", width: null, height: null }, verified: true },
+  ),
   review(
     2,
     "Daniel K.",

@@ -180,7 +180,8 @@ function LoopVideo({ src, label }: { src: string; label: string }) {
   );
 }
 
-export function SbTreatHunt({ onShop }: { onShop: (event: React.MouseEvent) => void }) {
+export function SbTreatHunt({ onShop, board }: { onShop: (event: React.MouseEvent) => void; board?: SbBoard }) {
+  if (board) return <SbSplit copy={board.hunt} label="Hidden treat box" id="how-it-works" bg="bg-sand" onShop={onShop} cta="Get the board" />;
   return (
     <section className="section bg-sand" id="how-it-works">
       <div className="wrap split">
@@ -247,7 +248,8 @@ export function SbWhy() {
 
 /* ------------------------------------------------------------ sandpapers */
 
-export function SbSandpapers({ image, onShop }: { image: LpImage; onShop: (event: React.MouseEvent) => void }) {
+export function SbSandpapers({ image, onShop, board }: { image: LpImage; onShop: (event: React.MouseEvent) => void; board?: SbBoard }) {
+  if (board) return <SbSplit copy={board.free} label={board.free.eyebrow ?? "Included free"} rev onShop={onShop} cta="Choose your board" ghost />;
   return (
     <section className="section">
       <div className="wrap split split-rev">
@@ -265,7 +267,7 @@ export function SbSandpapers({ image, onShop }: { image: LpImage; onShop: (event
             <li>Big dogs and multi-dog homes wear sheets faster</li>
           </ul>
           <a href="#buy" className="btn btn-ghost" onClick={onShop}>
-            Choose your bundle
+            Choose your board
           </a>
         </div>
         <div className="media r-4-5">
@@ -347,7 +349,8 @@ export function SbPlan() {
 
 /* ------------------------------------------------------------------- gift */
 
-export function SbGift({ image, maxSave, onShop }: { image: LpImage; maxSave: number | null; onShop: (event: React.MouseEvent) => void }) {
+export function SbGift({ image, maxSave, onShop, board }: { image: LpImage; maxSave: number | null; onShop: (event: React.MouseEvent) => void; board?: SbBoard }) {
+  if (board) image = board.gift.image;
   return (
     <section className="section bg-forest sb-gift">
       <div className="wrap split">
@@ -358,8 +361,8 @@ export function SbGift({ image, maxSave, onShop }: { image: LpImage; maxSave: nu
           <span className="eyebrow eyebrow-dark">The perfect gift</span>
           <h2>The gift every dog parent needs.</h2>
           <p className="lede lede-dark">
-            A clever, good-looking board for the dog lover who dreads nail day. Fill it with treats, add a bow, and let
-            their pup do the rest.
+            {board?.gift.text ??
+              "A clever, good-looking board for the dog lover who dreads nail day. Fill it with treats, add a bow, and let their pup do the rest."}
           </p>
           <ul className="ticks ticks-dark">
             <li>Nothing to charge or set up: add treats and it&apos;s ready</li>
@@ -398,7 +401,8 @@ const COMPARE_ROWS: Array<[string, boolean, boolean, boolean]> = [
   ["Full trim in one go", false, true, true],
 ];
 
-export function SbCompare({ productImage }: { productImage: LpImage }) {
+export function SbCompare({ productImage, board }: { productImage: LpImage; board?: SbBoard }) {
+  if (board) productImage = board.compare.image;
   return (
     <section className="section" id="compare">
       <div className="wrap">
@@ -406,8 +410,7 @@ export function SbCompare({ productImage }: { productImage: LpImage }) {
           <span className="eyebrow">Why it&apos;s different</span>
           <h2>Gentler than clippers.</h2>
           <p className="lede">
-            Clippers and grinders work, if your dog will sit still for them. The {NAME} lets them do it themselves, for a
-            reward they love.
+            Clippers and grinders work, if your dog will sit still for them. {board?.compare.text ?? `The ${NAME} lets them do it themselves, for a reward they love.`}
           </p>
         </div>
         <div className={productImage?.url ? "vs" : "vs no-img"} role="table" aria-label={`${BRAND.name} ${NAME} compared with nail clippers and a nail grinder`}>
@@ -477,20 +480,21 @@ const DETAILS = [
   ["Suits", "Small, medium & large dogs"],
 ];
 
-export function SbDetails({ image }: { image: LpImage }) {
+export function SbDetails({ image, board }: { image: LpImage; board?: SbBoard }) {
+  if (board) image = board.details.image;
   return (
     <section className="section bg-sand">
       <div className="wrap">
         <div className="center head">
           <span className="eyebrow">The details</span>
-          <h2>Just the right size.</h2>
+          <h2>{board?.details.title ?? "Just the right size."}</h2>
         </div>
         <div className="box sb-box">
           <div className="media r-16-10">
             <PromptSlot image={image} prompt={SB_PROMPTS.size} ratio={16 / 10} label="Size & details" />
           </div>
           <dl className="sb-specs">
-            {DETAILS.map(([term, value]) => (
+            {(board?.details.rows ?? DETAILS).map(([term, value]) => (
               <div key={term}>
                 <dt>{term}</dt>
                 <dd>{value}</dd>
@@ -661,9 +665,128 @@ export function ScratchStickyBar({ productImage, maxSave, onShop }: { productIma
           </div>
         </div>
         <button type="button" className="btn btn-buy" onClick={onShop}>
-          Choose your bundle
+          Choose your board
         </button>
       </div>
     </div>
   );
 }
+
+/* ------------------------------------------- other boards in the picker */
+
+type SbCopy = { eyebrow?: string; title: string; text: string; ticks: string[]; image: LpImage };
+
+/** Image + copy split section, used for the other boards' "Hidden treat box" and "Included free". */
+function SbSplit({ copy, label, id, bg, rev, ghost, cta, onShop }: { copy: SbCopy; label: string; id?: string; bg?: string; rev?: boolean; ghost?: boolean; cta: string; onShop: (event: React.MouseEvent) => void }) {
+  const media = (
+    <div className="media r-4-5">
+      <PromptSlot image={copy.image} prompt="" ratio={4 / 5} label={label} />
+    </div>
+  );
+  return (
+    <section className={`section ${bg ?? ""}`} id={id}>
+      <div className={rev ? "wrap split split-rev" : "wrap split"}>
+        {rev ? null : media}
+        <div>
+          <span className="eyebrow">{label}</span>
+          <h2>{copy.title}</h2>
+          <p className="lede">{copy.text}</p>
+          <ul className="ticks">
+            {copy.ticks.map((tick) => (
+              <li key={tick}>{tick}</li>
+            ))}
+          </ul>
+          <a href="#buy" className={ghost ? "btn btn-ghost" : "btn btn-buy btn-inline"} onClick={onShop}>
+            {cta}
+          </a>
+        </div>
+        {rev ? media : null}
+      </div>
+    </section>
+  );
+}
+
+export type SbBoard = {
+  hunt: SbCopy;
+  free: SbCopy;
+  gift: { text: string; image: LpImage };
+  compare: { text: string; image: LpImage };
+  details: { title: string; rows: string[][]; image: LpImage };
+};
+
+const cdn = (file: string) => ({ url: `https://cdn.shopify.com/s/files/1/0798/9755/9155/files/${file}`, altText: null, width: null, height: null });
+
+/**
+ * Section images and copy when another board is picked (by product handle); the
+ * bone board uses the sections above. "Ready when they are" is hidden for these.
+ * TODO: confirm the copy, specs and what's in each box with the supplier.
+ */
+export const SB_BOARDS: Record<string, SbBoard> = {
+  "treat-box": {
+    hunt: {
+      title: "Treats in the base, nails filed on top.",
+      text: "Drop a few treats into the box built into the base. Your dog scratches the sandpaper top to get at them, and their nails get filed down while they play.",
+      ticks: ["Files nails a little more with every scratch", "Treat box built into the base", "Use it flat or tilted to 3 locked angles", "Solid wood that folds flat to store"],
+      image: cdn("kinandday-asset.webp?v=1796999505"),
+    },
+    free: {
+      eyebrow: "Replaceable top",
+      title: "Fresh sandpaper, any time.",
+      text: "The sandpaper top slowly wears smooth as your dog scratches. Swap in a new sheet and the board files like new.",
+      ticks: ["Replaceable sandpaper top", "Swap a sheet in seconds", "Big dogs and multi-dog homes wear sheets faster"],
+      image: cdn("gif.webp?v=1797001523"),
+    },
+    gift: {
+      text: "A good-looking solid wood board for the dog lover who dreads nail day. Fill the treat box, add a bow, and let their pup do the rest.",
+      image: cdn("Kraft-Wrapped_Gift_with_Evergreen_Bow.webp?v=1797001521"),
+    },
+    compare: {
+      text: "This board lets them do it themselves, at the angle that suits them.",
+      image: cdn("Adjustable_Wooden_Stand_with_Red_Ribbon.webp?v=1797001521"),
+    },
+    details: {
+      title: "Flat or tilted, your choice.",
+      rows: [
+        ["Board", "Solid wood"],
+        ["Top", "Sandpaper, replaceable"],
+        ["Treat box", "Built into the base"],
+        ["Angles", "Flat or 3 locked angles"],
+        ["Storage", "Folds flat"],
+      ],
+      image: cdn("3_3bc1c7de-b5de-4f0a-bdb5-ebe6b328b3d9.webp"),
+    },
+  },
+  "rotating-scratch-box": {
+    hunt: {
+      title: "Spin, scratch, find the treat.",
+      text: "Hide treats in the rotating box. Your dog scratches and spins the pad to uncover them, filing their nails as they go. You set how hard it turns.",
+      ticks: ["Files nails a little more with every scratch", "Rotating treat box keeps them busy", "Adjustable resistance, from puppies to pros", "One size for every dog"],
+      image: cdn("Happy_Corgi_and_Wooden_Puzzle_Feeder.webp?v=1797000856"),
+    },
+    free: {
+      title: "Non-slip adhesive pads.",
+      text: "Stick the pads under the base and the Spin Pad stays put on hard floors while your dog scratches and spins.",
+      ticks: ["Adhesive non-slip pads in the box", "Grips wood, tile and laminate", "Stays put during play"],
+      image: cdn("Wooden_Rotating_Base_with_Adhesive_Pads.webp?v=1797000600"),
+    },
+    gift: {
+      text: "A clever wooden treat puzzle for the dog lover who dreads nail day. Fill it with treats, add a bow, and let their pup spin and scratch.",
+      image: cdn("Circular_Holiday_Gift_with_Green_Bow.webp?v=1797000601"),
+    },
+    compare: {
+      text: "The Spin Pad lets them do it themselves, while they play for treats.",
+      image: cdn("Wooden_Dog_Treat_Puzzle_Board.webp?v=1797000600"),
+    },
+    details: {
+      title: "One size for every dog.",
+      rows: [
+        ["Top", "80-grit sandpaper"],
+        ["Treat box", "Rotating turntable"],
+        ["Resistance", "Adjustable"],
+        ["Base", "Non-slip adhesive pads"],
+        ["Suits", "Dogs of every size"],
+      ],
+      image: cdn("Corgi-Friendly_Wooden_Puzzle_Board-3.webp?v=1796999081"),
+    },
+  },
+};

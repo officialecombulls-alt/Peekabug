@@ -23,6 +23,9 @@ export function LpAnnouncement({ maxSavePercent, tiers: allTiers = BUNDLE_TIERS 
       </div>
     );
   }
+  if (!tiers.length) {
+    return SHIPPING.freeShipping ? <div className="announce">Free shipping on every order</div> : null;
+  }
   return (
     <div className="announce">
       Bundle &amp; save:{" "}

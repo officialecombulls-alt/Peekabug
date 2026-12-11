@@ -67,9 +67,9 @@ function LineItem({ line, isAddon }: { line: CartLine; isAddon: boolean }) {
             "Saves photos & videos"
           ) : discounted ? (
             <span className="tag">{percentOff}% OFF</span>
-          ) : (
+          ) : bundleTiersFor(line.merchandise?.product?.handle).some((tier) => tier.discountPercent > 0) ? (
             "Bundle 2+ to save"
-          )}
+          ) : null}
         </div>
         <form {...formProps()} className="qty-form">
           <button {...register("set")} />

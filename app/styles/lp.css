@@ -591,3 +591,37 @@ html:has(dialog.drawer[open]){overflow:hidden}
 .lp.sb .media:has(>img.nat),.lp.sb .media:has(>.loop-video){aspect-ratio:auto}
 .lp.sb .media>img.nat{display:block;width:100%;height:auto}
 .lp.sb .media>.loop-video{height:auto;aspect-ratio:1/1}
+/* Scratch board: "Choose your board" product picker, side-by-side cards */
+.lp .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.lp .choice{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;padding:0 8px 12px;transition:border-color .15s,background .15s}
+.lp .choice input{position:absolute;opacity:0;pointer-events:none}
+.lp .choice:has(input:focus-visible){outline:3px solid var(--sun);outline-offset:2px}
+.lp .choice-off{align-self:stretch;margin:0 -8px 10px;padding:6px 4px;font-size:13px;font-weight:600;color:#fff;background:#B9C9C6}
+.lp .choice.on{border-color:var(--forest);background:#F3F8F7}
+.lp .choice.on .choice-off{background:var(--forest)}
+.lp .choice-pic{position:relative;display:grid;place-items:center;width:100%;margin-bottom:8px}
+.lp .choice-pic img{width:100%;max-width:120px;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.lp .choice .t{font-weight:600;font-size:14px;line-height:1.3;color:var(--forest)}
+.lp .choice .p{font-size:19px;font-weight:700;color:var(--forest);margin-top:auto;padding-top:6px}
+.lp .choice s{font-size:13px;color:var(--muted)}
+.lp .choice.out{opacity:.55;cursor:not-allowed}
+.lp .choice-sold{position:absolute;padding:6px 12px;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;font-weight:600}
+@media (max-width:620px){
+  .lp .choices{gap:8px}
+  .lp .choice{padding:0 6px 10px}
+  .lp .choice-off{margin:0 -6px 8px;font-size:11.5px}
+  .lp .choice .t{font-size:12.5px}
+  .lp .choice .p{font-size:16px}
+}
+.lp .choice-info{position:absolute;top:36px;right:6px;z-index:1;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--forest);font:700 13px/1 var(--font);cursor:pointer;display:grid;place-items:center}
+.lp .choice-info:hover{background:var(--forest);color:#fff}
+dialog.choice-about{width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 48px);border:0;border-radius:16px;padding:20px;color:var(--ink);font:400 15px/1.55 var(--font)}
+dialog.choice-about::backdrop{background:rgba(15,43,29,.5)}
+dialog.choice-about img{width:100%;height:auto;border-radius:12px;margin-bottom:12px}
+dialog.choice-about h3{font-size:19px;line-height:1.3;color:var(--forest);margin:0 32px 8px 0}
+dialog.choice-about p{margin:0 0 10px;color:var(--muted)}
+dialog.choice-about ul{margin:0;padding-left:20px}
+dialog.choice-about li{margin:3px 0}
+.choice-about .choice-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+html:has(dialog.choice-about[open]){overflow:hidden}
+.lp.sb .eta{justify-content:center;text-align:center}

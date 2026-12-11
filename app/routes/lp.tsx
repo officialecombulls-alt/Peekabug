@@ -21,6 +21,7 @@ import {
   SbSandpapers,
   SbSteps,
   SbTreatHunt,
+  SB_BOARDS,
   SbWhy,
   SCRATCH_HERO,
   ScratchStickyBar,
@@ -49,7 +50,7 @@ import {
   SALE_END,
   SCRATCH_BOARD_HANDLE,
   SCRATCH_BUNDLE_TIERS,
-  SCRATCH_DEFAULT_BUNDLE_QUANTITY,
+  SCRATCH_CHOICES,
   SCRATCH_RATING,
 } from "~/lib/lp-config";
 import {
@@ -268,6 +269,49 @@ const LP_PRODUCT_QUERY = gql(`
   }
 `);
 
+/** A product offered in the scratch board page's picker: just what the hero and cart need. */
+const SB_CHOICE_QUERY = gql(`
+  query ScratchBoardChoice($handle: String!) {
+    product(handle: $handle) {
+      id
+      handle
+      title
+      description
+      vendor
+      images(first: 10) {
+        nodes {
+          url
+          altText
+          width
+          height
+        }
+      }
+      variants(first: 10) {
+        nodes {
+          id
+          title
+          sku
+          availableForSale
+          price {
+            amount
+            currencyCode
+          }
+          compareAtPrice {
+            amount
+            currencyCode
+          }
+          image {
+            url
+            altText
+            width
+            height
+          }
+        }
+      }
+    }
+  }
+`);
+
 type Ref = unknown;
 
 /** The image of a file metafield reference; anything that isn't an image counts as empty. */
@@ -321,9 +365,42 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   // The scratch board has its own page and, for now, its own static reviews.
   const page: "pekkabug" | "scratch-board" = handle === SCRATCH_BOARD_HANDLE ? "scratch-board" : "pekkabug";
 
+  // Its picker: this product plus the others in SCRATCH_CHOICES, in that order; missing ones are left out.
+  const { product } = data;
+  const others =
+    page === "scratch-board"
+      ? await Promise.all(
+          SCRATCH_CHOICES.filter((choice) => choice.handle !== handle).map(async (choice) => {
+            const result = await context.get(storefrontClientContext).graphql(SB_CHOICE_QUERY, { variables: { handle: choice.handle } });
+            if (result.errors?.length) console.error(`Choice ${choice.handle} query failed: ${result.errors.map((e) => e.message).join("\n")}`);
+            return result.data?.product ?? null;
+          }),
+        )
+      : [];
+  const choices =
+    page === "scratch-board"
+      ? [product, ...others].flatMap((item) =>
+          item
+            ? [
+                {
+                  id: item.id,
+                  handle: item.handle,
+                  title: item.title,
+                  vendor: item.vendor,
+                  images: item.images.nodes,
+                  variants: item.variants.nodes,
+                  config: SCRATCH_CHOICES.find((choice) => choice.handle === item.handle),
+                  description: item.description,
+                },
+              ]
+            : [],
+        )
+      : [];
+
   return {
     page,
-    product: data.product,
+    choices,
+    product,
     reviews: page === "scratch-board" ? SCRATCH_BOARD_REVIEWS : parseReviews(data.reviews?.nodes ?? []),
     saleActive: Date.now() < SALE_END,
   };
@@ -366,14 +443,25 @@ function scrollToBundles(event?: React.MouseEvent) {
 }
 
 export default function ProductPage({ loaderData }: Route.ComponentProps) {
-  const { page, product, reviews, saleActive } = loaderData;
+  const { page, product, reviews, saleActive, choices } = loaderData;
   const isScratch = page === "scratch-board";
   const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
   // The microSD add-on belongs to the PekkaBug only.
   const rootAddon = useRouteLoaderData<typeof rootLoader>("root")?.addon ?? null;
   const addon = isScratch ? null : rootAddon;
 
-  const variantNode = product.variants.nodes.find((node) => node.availableForSale) ?? product.variants.nodes[0];
+  // Scratch board page: the product picked in "Choose your board" drives the gallery, headline and cart.
+  const [chosen, setChosen] = useState(product.handle);
+  const shown = choices.find((choice) => choice.handle === chosen) ?? {
+    id: product.id,
+    handle: product.handle,
+    title: product.title,
+    vendor: product.vendor,
+    images: product.images.nodes,
+    variants: product.variants.nodes,
+  };
+
+  const variantNode = shown.variants.find((node) => node.availableForSale) ?? shown.variants[0];
   const variant: LpVariant | undefined = variantNode
     ? { id: variantNode.id, title: variantNode.title, price: variantNode.price, compareAtPrice: variantNode.compareAtPrice }
     : undefined;
@@ -382,14 +470,15 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
         id: variantNode.id,
         title: variantNode.title,
         price: variantNode.price,
-        image: variantNode.image ?? product.images.nodes[0] ?? null,
-        product: { id: product.id, title: product.title, handle: product.handle, vendor: product.vendor },
+        image: variantNode.image ?? shown.images[0] ?? null,
+        product: { id: shown.id, title: shown.title, handle: shown.handle, vendor: shown.vendor },
       }
     : null;
 
   const offers = useMemo(() => (variant ? bundleOffers(tiers, variant) : []), [tiers, variant?.id, variant?.price.amount, variant?.compareAtPrice?.amount]);
-  const maxSave = maxSavePercent(offers);
-  const [quantity, setQuantity] = useState(isScratch ? SCRATCH_DEFAULT_BUNDLE_QUANTITY : DEFAULT_BUNDLE_QUANTITY);
+  // No bundle savings on the scratch board page: a compare-at saving isn't a bundle saving.
+  const maxSave = isScratch ? null : maxSavePercent(offers);
+  const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
   const [addonChecked, setAddonChecked] = useState(false);
   const selected = offers.find((offer) => offer.quantity === quantity) ?? offers[0];
 
@@ -398,13 +487,13 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
     if (!camera || !selected) return;
     trackMetaAddToCart({
       variantId: camera.id,
-      title: product.title,
+      title: shown.title,
       quantity: selected.quantity,
       value: selected.total,
       currency: selected.currencyCode,
     });
     void addBundle(camera, selected.quantity, addonChecked ? addon : null, addon);
-  }, [camera, selected, addonChecked, addon, addBundle, product.title]);
+  }, [camera, selected, addonChecked, addon, addBundle, shown.title]);
 
   const cutout = refImage(product.cutout?.reference);
   const productShot = cutout ?? product.images.nodes[0] ?? null;
@@ -416,6 +505,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
     const productImage = cutout ?? product.images.nodes[0] ?? null;
     /** Section images, in order: spare sandpapers, final (metafield custom.lp_where_images). */
     const sbImages = fieldImages(product.whereImages);
+    const board = shown.handle === product.handle ? undefined : SB_BOARDS[shown.handle];
     return (
       <SaleContext.Provider value={saleActive}>
         <div className="lp sb">
@@ -424,10 +514,31 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
           <LpHeader sections={{ videos: videos.length > 0, reviews: true }} />
           <main id="main-content" tabIndex={-1}>
             <section className="wrap hero" id="buy">
-              <Gallery cutout={cutout} images={product.images.nodes} title={product.title} />
+              <Gallery
+                key={shown.handle}
+                cutout={shown.handle === product.handle ? cutout : null}
+                images={shown.images}
+                title={shown.title}
+              />
               <BuyBox
                 copy={SCRATCH_HERO}
-                productTitle={product.title}
+                choices={choices.map((choice) => {
+                  const first = choice.variants.find((node) => node.availableForSale) ?? choice.variants[0];
+                  return {
+                    handle: choice.handle,
+                    title: choice.title,
+                    name: choice.config?.name ?? choice.title,
+                    about: choice.description || choice.config?.about || "",
+                    specs: choice.config?.specs ?? [],
+                    image: choice.config?.image ? { url: choice.config.image, altText: choice.title } : (choice.images[0] ?? first?.image ?? null),
+                    price: first?.price ?? { amount: "0", currencyCode: "USD" },
+                    compareAtPrice: first?.compareAtPrice ?? null,
+                    available: Boolean(first?.availableForSale),
+                  };
+                })}
+                chosen={shown.handle}
+                onChoose={setChosen}
+                productTitle={shown.title}
                 rating={rating}
                 ratingLinked
                 offers={offers}
@@ -442,20 +553,20 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
                 available={Boolean(variantNode?.availableForSale)}
               />
             </section>
-            <SbTreatHunt onShop={scrollToBundles} />
+            <SbTreatHunt onShop={scrollToBundles} board={board} />
             <SbWhy />
-            <SbSandpapers image={sbImages[0]?.url ? sbImages[0] : SB_SANDPAPER_IMAGE} onShop={scrollToBundles} />
+            <SbSandpapers image={sbImages[0]?.url ? sbImages[0] : SB_SANDPAPER_IMAGE} onShop={scrollToBundles} board={board} />
             <SbSteps />
             <SbPlan />
-            <SbGift image={refImage(product.giftImage?.reference) ?? SB_GIFT_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />
+            <SbGift image={refImage(product.giftImage?.reference) ?? SB_GIFT_IMAGE} maxSave={maxSave} onShop={scrollToBundles} board={board} />
             <Videos
               videos={videos}
               title="Watch the treat hunt"
               lede="Scratch, sniff, scratch again. Every pass files their nails a little shorter."
               label="Scratch board video"
             />
-            <SbCompare productImage={cutout ?? SB_COMPARE_IMAGE} />
-            <SbDetails image={refImage(product.boxImage?.reference) ?? SB_DETAILS_IMAGE} />
+            <SbCompare productImage={cutout ?? SB_COMPARE_IMAGE} board={board} />
+            <SbDetails image={refImage(product.boxImage?.reference) ?? SB_DETAILS_IMAGE} board={board} />
             <Reviews
               reviews={reviews}
               productTitle={product.title}
@@ -464,7 +575,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             />
             <SbGuarantee />
             <SbFaq />
-            <SbFinal image={sbImages[1]?.url ? sbImages[1] : SB_FINAL_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />
+            {board ? null : <SbFinal image={sbImages[1]?.url ? sbImages[1] : SB_FINAL_IMAGE} maxSave={maxSave} onShop={scrollToBundles} />}
           </main>
           <LpFooter />
           <ScratchStickyBar productImage={productImage} maxSave={maxSave} onShop={scrollToBundles} />
