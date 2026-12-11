@@ -114,7 +114,7 @@ export function BuyBox({
         <>
           {copy.headline ? <p className="headline">{copy.headline}</p> : <h1 className="headline">{productTitle}</h1>}
           <p className="sub">{copy.sub}</p>
-          <ul className="ticks">
+          <ul className="ticks ticks-top">
             {copy.ticks.map((tick) => (
               <li key={tick}>{tick}</li>
             ))}
@@ -286,6 +286,14 @@ export function BuyBox({
         </span>
       </div>
 
+      {copy ? (
+        // Phones: the points sit here, above the accordion, instead of under the title.
+        <ul className="ticks ticks-acc">
+          {copy.ticks.map((tick) => (
+            <li key={tick}>{tick}</li>
+          ))}
+        </ul>
+      ) : null}
       {copy ? (
         copy.details.map((item) => (
           <details className="acc" key={item.q}>
