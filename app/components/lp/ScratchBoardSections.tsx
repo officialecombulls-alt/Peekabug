@@ -734,7 +734,7 @@ export const SB_BOARDS: Record<string, SbBoard> = {
       title: "Fresh sandpaper, any time.",
       text: "The sandpaper top slowly wears smooth as your dog scratches. Swap in a new sheet and the board files like new.",
       ticks: ["Replaceable sandpaper top", "Swap a sheet in seconds", "Big dogs and multi-dog homes wear sheets faster"],
-      image: cdn("kinandday-asset.webp?v=1796999505"),
+      image: cdn("gif.webp?v=1797001523"),
     },
     gift: {
       text: "A good-looking solid wood board for the dog lover who dreads nail day. Fill the treat box, add a bow, and let their pup do the rest.",
