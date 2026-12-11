@@ -433,7 +433,7 @@ function ProductViewedTracker({ product }: { product: LpProduct }) {
 function scrollToBundles(event?: React.MouseEvent) {
   event?.preventDefault();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.querySelector(".bundles")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  document.querySelector(".bundles, .choices")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
   const button = document.getElementById("atc");
   window.setTimeout(() => {
     button?.classList.remove("flash");
