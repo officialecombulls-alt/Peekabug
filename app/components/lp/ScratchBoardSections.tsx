@@ -265,7 +265,7 @@ export function SbSandpapers({ image, onShop }: { image: LpImage; onShop: (event
             <li>Big dogs and multi-dog homes wear sheets faster</li>
           </ul>
           <a href="#buy" className="btn btn-ghost" onClick={onShop}>
-            Choose your bundle
+            Choose your board
           </a>
         </div>
         <div className="media r-4-5">
@@ -661,7 +661,7 @@ export function ScratchStickyBar({ productImage, maxSave, onShop }: { productIma
           </div>
         </div>
         <button type="button" className="btn btn-buy" onClick={onShop}>
-          Choose your bundle
+          Choose your board
         </button>
       </div>
     </div>

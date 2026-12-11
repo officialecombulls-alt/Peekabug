@@ -17,7 +17,7 @@ const img = (file: string, width: number, height: number, altText?: string): LpI
 export const SB_TREAT_VIDEO = "https://cdn.shopify.com/videos/c/o/v/f2b0a4c383284217bf137712272d6269.mp4";
 
 /** "Included free" (4:5). */
-export const SB_SANDPAPER_IMAGE = img("Bone-Shaped_Dog_Scratch_Board_Flat_Lay.webp?v=1796883594", 1122, 1402, "Scratch board with spare sandpaper sheets");
+export const SB_SANDPAPER_IMAGE = img("Twin_Bone-Shaped_Grip_Pads.webp?v=1796969815", 1087, 1447, "Two spare bone-shaped sandpaper sheets");
 /** "The perfect gift" (4:5). */
 export const SB_GIFT_IMAGE = img("Bone-Shaped_Holiday_Gift_with_Evergreen_Bow.webp?v=1796883594", 1122, 1402, "Scratch board gift-wrapped with a green bow");
 /** Transparent board on the comparison table's Scratch Board column. */

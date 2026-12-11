@@ -110,17 +110,21 @@ export const BUY_BUTTON_GOES_TO_CHECKOUT: boolean = true;
 export const SCRATCH_BOARD_HANDLE = "scratch-board";
 
 /**
- * Bundle picker for the scratch board. Display only, like BUNDLE_TIERS: the
- * automatic discounts on the scratch-board product in Shopify admin must use the
- * same percentages and minimum quantities. TODO: confirm 10% / 15% match the store.
+ * Products offered in the scratch board page's picker, in order. Handles are the
+ * products' URL handles in Shopify; a product missing from the store is left out.
+ * `note` is the one line that tells them apart. TODO: confirm each note with the supplier.
  */
-export const SCRATCH_BUNDLE_TIERS: BundleTier[] = [
-  { quantity: 1, title: "1 Scratch Board", subtitle: "Includes 2 spare sandpapers", discountPercent: 0 },
-  { quantity: 2, title: "2 Scratch Boards", subtitle: "One to keep, one to gift", flag: "Gift pack", discountPercent: 10 },
-  { quantity: 3, title: "3 Scratch Boards", subtitle: "Multi-dog homes", flag: "Best value", discountPercent: 15 },
+export const SCRATCH_CHOICES = [
+  { handle: SCRATCH_BOARD_HANDLE, note: "Bone shape with a slide-out treat drawer" },
+  { handle: "treat-box", note: "Treat box at the base, lies flat or tilts to 3 angles" },
+  { handle: "rotating-scratch-box", note: "Rotating treat dial with adjustable resistance" },
 ];
 
-export const SCRATCH_DEFAULT_BUNDLE_QUANTITY = 2;
+/**
+ * One board per order, no bundle discount, for every product in the picker.
+ * Turn off any automatic bundle discounts on these products in Shopify admin too.
+ */
+export const SCRATCH_BUNDLE_TIERS: BundleTier[] = [{ quantity: 1, title: "1 board", subtitle: "", discountPercent: 0 }];
 
 /**
  * Fixed star rating for the scratch board's hero line and reviews summary.
@@ -131,5 +135,5 @@ export const SCRATCH_RATING: { average: number; count: number } | null = { avera
 
 /** Bundle tiers for a product handle (cart nudges use the line's product). */
 export function bundleTiersFor(handle: string | null | undefined): BundleTier[] {
-  return handle === SCRATCH_BOARD_HANDLE ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
+  return SCRATCH_CHOICES.some((choice) => choice.handle === handle) ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
 }
