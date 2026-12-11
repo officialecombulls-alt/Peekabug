@@ -112,25 +112,28 @@ export const SCRATCH_BOARD_HANDLE = "scratch-board";
 /**
  * Products offered in the scratch board page's picker, in order; the first is picked
  * when the page opens. Handles are the products' URL handles in Shopify; a product
- * missing from the store is left out. Each card's "?" popup shows the Shopify
+ * missing from the store is left out. `name` is the card's short label. Each card's "?" popup shows the Shopify
  * description, or `about` while that is empty, then `specs`. `image` replaces the
  * card's picture (default: the product's first gallery image).
  * TODO: confirm `about` and `specs` with the supplier.
  */
-export const SCRATCH_CHOICES: Array<{ handle: string; about: string; specs: string[]; image?: string }> = [
+export const SCRATCH_CHOICES: Array<{ handle: string; name: string; about: string; specs: string[]; image?: string }> = [
   {
     handle: SCRATCH_BOARD_HANDLE,
+    name: "Bone Board",
     image: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/Premium_Wooden_Bone-Shaped_Display_Stand.webp?v=1796969814",
     about: "A bone-shaped solid wood scratch board with a hidden slide-out treat drawer. Your dog scratches the sandpaper top to reach the treats and files their own nails.",
     specs: ["Solid wood, bone shape", "Slide-out treat drawer", "Replaceable sandpaper top", "2 spare sandpapers included"],
   },
   {
     handle: "treat-box",
+    name: "Treat Box",
     about: "A solid wood scratch board with a treat box built into the base. Use it flat or tilt it to one of three locked angles, then fold it down to store.",
     specs: ["Solid wood", "Treat box at the base", "Lies flat or tilts to 3 locked angles", "Replaceable sandpaper", "Folds flat to store"],
   },
   {
     handle: "rotating-scratch-box",
+    name: "Spin Pad",
     about: "A scratch pad with a rotating treat box. Your dog spins and scratches to uncover treats, and you set how hard it turns.",
     specs: ["Rotating treat turntable", "Adjustable resistance", "80-grit sandpaper", "Non-slip adhesive base", "One size for every dog"],
   },

@@ -525,6 +525,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
                   return {
                     handle: choice.handle,
                     title: choice.title,
+                    name: choice.config?.name ?? choice.title,
                     about: choice.description || choice.config?.about || "",
                     specs: choice.config?.specs ?? [],
                     image: choice.config?.image ? { url: choice.config.image, altText: choice.title } : (choice.images[0] ?? first?.image ?? null),

@@ -50,6 +50,7 @@ export type BuyBoxCopy = {
 export type BuyBoxChoice = {
   handle: string;
   title: string;
+  name: string;
   about: string;
   specs: string[];
   image: LpImage;
@@ -154,7 +155,7 @@ export function BuyBox({
                     disabled={!choice.available}
                     onChange={() => onChoose?.(choice.handle)}
                   />
-                  <span className="choice-off">{was ? `${formatMoney(off, choice.price.currencyCode)} OFF` : "\u00a0"}</span>
+                  <span className="choice-off">{was ? `${Math.round((off / Number(was.amount)) * 100)}% OFF` : "\u00a0"}</span>
                   <span className="choice-pic">
                     {choice.image?.url ? (
                       <img src={shopifyImageUrl(choice.image.url, { width: 240, height: 240, crop: "center" })} width={120} height={120} alt="" />
@@ -172,7 +173,7 @@ export function BuyBox({
                   >
                     ?
                   </button>
-                  <span className="t">{choice.title}</span>
+                  <span className="t">{choice.name}</span>
                   <b className="p">{formatMoney(price, choice.price.currencyCode)}</b>
                   {was ? <s>{formatMoney(was.amount, was.currencyCode)}</s> : null}
                 </label>
