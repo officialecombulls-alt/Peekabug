@@ -16,6 +16,7 @@ import { CartDrawer } from "~/components/lp/CartDrawer";
 import { LP_HOME, LpPage } from "~/components/lp/LpPage";
 import type { CartableVariant } from "~/components/lp/useBundleCart";
 import { BRAND } from "~/lib/brand";
+import { createsCart, setNewCartCountry } from "~/lib/buyer-country";
 import { CartProvider } from "~/lib/cart";
 import { cartHandlers } from "~/lib/cart-handlers";
 import { useNonce } from "~/lib/csp";
@@ -50,7 +51,13 @@ export const middleware: Route.MiddlewareFunction[] = [
       routeTemplates,
       handlers: [cartHandlers],
     });
-    if (shopifyRoute) return shopifyRoute;
+    if (shopifyRoute) {
+      if (!createsCart(request)) return shopifyRoute;
+      // The request that creates the cart: give the new cart the shopper's country.
+      const response = await shopifyRoute;
+      await setNewCartCountry(request, response, storefrontClient);
+      return response;
+    }
 
     context.set(storefrontClientContext, storefrontClient);
     context.set(storefrontRequestContext, requestContext);
@@ -154,7 +161,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <meta name="theme-color" content="#163D2A" />
         <Meta />
-        <Links />
+        {/* React Router 7.18+ needs the nonce on <Links> too (useNonce reads it back on the client). */}
+        <Links nonce={nonce} />
         {data ? (
           <ShopifyScripts
             // Browsers hide nonce values after load, so the client renders "" and

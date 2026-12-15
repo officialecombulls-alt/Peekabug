@@ -21,10 +21,14 @@ export default async function handleRequest(
       checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN,
     },
     // Meta pixel (app/lib/meta-pixel.ts): the loader script and its tracking requests.
+    // conversionsapigateway.com is Meta's own server connection (Conversions API
+    // gateway); fbevents.js sends each event there too when it's on in Events Manager.
+    // fbevents.js also opens a small facebook.com frame.
     directives: {
       scriptSrc: ["https://connect.facebook.net"],
-      connectSrc: ["https://connect.facebook.net", "https://www.facebook.com"],
+      connectSrc: ["https://connect.facebook.net", "https://www.facebook.com", "https://*.conversionsapigateway.com"],
       imgSrc: ["https://www.facebook.com"],
+      frameSrc: ["https://www.facebook.com"],
     },
   });
 
