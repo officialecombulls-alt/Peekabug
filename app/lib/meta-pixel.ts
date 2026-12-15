@@ -7,7 +7,7 @@ import { AnalyticsEvent, type StorefrontAnalyticsDestination } from "@shopify/hy
  *
  * The pixel ID is public (it appears in every page's tracking requests).
  */
-export const META_PIXEL_ID = ""; // e.g. "1234567890123456"; empty = pixel off
+export const META_PIXEL_ID = "1633780844719791"; // same pixel as the Facebook & Instagram channel; empty = pixel off
 
 type Fbq = {
   (...args: unknown[]): void;
