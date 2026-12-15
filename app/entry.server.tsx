@@ -24,9 +24,22 @@ export default async function handleRequest(
     // conversionsapigateway.com is Meta's own server connection (Conversions API
     // gateway); fbevents.js sends each event there too when it's on in Events Manager.
     // fbevents.js also opens a small facebook.com frame.
+    //
+    // The a.run.app and on.aws hosts below: this pixel's Conversions API Gateway, exactly as Meta's own
+    // config for the pixel names it (connect.facebook.net/signals/config/<pixel ID>,
+    // "openbridge" endpoint + fallbackDomain). With a gateway set, fbevents.js sends
+    // the storefront's events there instead of facebook.com/tr, so blocking these
+    // drops them. If Meta ever moves the gateway, the console shows CSP errors for
+    // the new address: copy it from that config, never allow *.run.app or *.on.aws.
     directives: {
       scriptSrc: ["https://connect.facebook.net"],
-      connectSrc: ["https://connect.facebook.net", "https://www.facebook.com", "https://*.conversionsapigateway.com"],
+      connectSrc: [
+        "https://connect.facebook.net",
+        "https://www.facebook.com",
+        "https://*.conversionsapigateway.com",
+        "https://mpc-prod-27-s6uit34pua-uk.a.run.app",
+        "https://e5-cce25cf3b4a5476fbb3aaa2312efbe1a.ecs.us-east-2.on.aws",
+      ],
       imgSrc: ["https://www.facebook.com"],
       frameSrc: ["https://www.facebook.com"],
     },
