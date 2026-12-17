@@ -429,7 +429,7 @@ const BENEFITS = [
 
 function Benefits() {
   return (
-    <section className="tc-section tc-dark" id="benefits">
+    <section className="tc-section" id="benefits">
       <div className="tc-wrap">
         <div className="tc-head">
           <span className="tc-eyebrow">Why the {NAME}</span>
@@ -485,7 +485,7 @@ function Steps() {
 
 function Features() {
   return (
-    <section className="tc-section tc-tint">
+    <section className="tc-section">
       <div className="tc-wrap tc-split tc-rev">
         <div>
           <span className="tc-eyebrow">Built to move better</span>
@@ -571,7 +571,7 @@ const SPECS = [
 
 function Specs() {
   return (
-    <section className="tc-section tc-tint">
+    <section className="tc-section">
       <div className="tc-wrap tc-split">
         <div className="tc-media">
           <Pic image={TC_IMAGES.size} />
@@ -630,7 +630,7 @@ function Faq() {
     ["What if it isn't for me?", <>You&apos;re covered by our {RETURN_DAYS}-day money-back promise. <a href="/contact">Contact us</a> and we&apos;ll sort out your refund.</>] as [string, React.ReactNode],
   ];
   return (
-    <section className="tc-section tc-tint" id="faq">
+    <section className="tc-section" id="faq">
       <div className="tc-wrap tc-faq-wrap">
         <div className="tc-head">
           <span className="tc-eyebrow">FAQ</span>
@@ -680,7 +680,7 @@ function Footer() {
   return (
     <footer className="tc-footer">
       <div className="tc-wrap">
-        <Logo onDark />
+        <Logo />
         <nav aria-label="Footer">
           <a href="/contact">Contact</a>
           <a href="/policies/shipping-policy">Shipping</a>
