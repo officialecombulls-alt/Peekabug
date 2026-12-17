@@ -27,14 +27,29 @@ export const TC_IMAGES = {
   size: img("JYJ-AM-10.webp", 1600, 1600, "Twist Crawler dimensions"),
 };
 
-/** Shown while the store has no product with handle TWIST_CRAWLER_HANDLE. Buy button is off. */
+/** Studio shot of each colour, used for the colour picker and as the first gallery image. */
+export const TC_COLOR_IMAGES: Record<string, LpImage> = {
+  "Milky White": img("ZT-01.webp", 1000, 1000, "Twist Crawler in Milky White"),
+  "Dark Gray": img("JYJ-GY-ZT-01.webp", 800, 800, "Twist Crawler in Dark Gray"),
+  "Navy Black": img("JYJ-BL-XQY-01.webp", 1254, 1254, "Twist Crawler in Navy Black"),
+};
+
+/** Swatch colour for each variant title; unknown titles get a neutral grey. */
+export const TC_SWATCHES: Record<string, string> = {
+  "Milky White": "#F1ECE3",
+  "Dark Gray": "#6E7175",
+  "Navy Black": "#1F2B4A",
+};
+
+/** Shown while the store has no product with handle TWIST_CRAWLER_HANDLE. Buttons run in test mode. */
 export const TC_PREVIEW_PRODUCT = {
-  title: "Twist Crawler V2 – Spine Twist & Core Trainer",
+  title: "Twist Crawler V2",
   description:
     "A low-impact crawl and twist trainer for your core, back and full body. Kneel, glide and twist on padded rails for 10-20 minutes a day, at home.",
   // Supplier's US price, for the preview layout. The real price comes from Shopify.
   price: "149.00",
   compareAtPrice: "171.00",
+  colors: ["Milky White", "Dark Gray", "Navy Black"],
   images: [TC_IMAGES.hero, TC_IMAGES.cardio, TC_IMAGES.muscles, TC_IMAGES.twist, TC_IMAGES.moves, TC_IMAGES.upgraded, TC_IMAGES.pads, TC_IMAGES.build, TC_IMAGES.recommended],
 };
 

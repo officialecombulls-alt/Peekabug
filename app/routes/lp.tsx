@@ -26,20 +26,8 @@ import {
   SCRATCH_HERO,
   ScratchStickyBar,
 } from "~/components/lp/ScratchBoardSections";
-import {
-  TC_HERO,
-  TcCompare,
-  TcDetails,
-  TcFaq,
-  TcFeatures,
-  TcFinal,
-  TcGuarantee,
-  TcMuscles,
-  TcProblem,
-  TcStickyBar,
-  TcSteps,
-  TcWhy,
-} from "~/components/lp/TwistCrawlerSections";
+import { TwistCrawlerPage } from "~/components/lp/twist/TwistCrawlerPage";
+import twistCrawlerStylesHref from "~/styles/twist-crawler.css?url";
 import {
   Benefits,
   Compare,
@@ -66,7 +54,6 @@ import {
   SCRATCH_BUNDLE_TIERS,
   SCRATCH_CHOICES,
   SCRATCH_RATING,
-  TC_BUNDLE_TIERS,
   TC_RATING,
   TWIST_CRAWLER_HANDLE,
 } from "~/lib/lp-config";
@@ -360,6 +347,11 @@ const FALLBACK_DESCRIPTION =
 const SCRATCH_FALLBACK_DESCRIPTION =
   "A solid wood dog nail scratch board with a hidden pull-out treat box. Your dog scratches the sandpaper top to reach the treats and files their own nails. No clippers, no stress.";
 
+/** The Twist Crawler's own stylesheet; every rule is scoped to `.tc`, so other pages ignore it. */
+export function links() {
+  return [{ rel: "stylesheet", href: twistCrawlerStylesHref }];
+}
+
 export function meta({ data }: Route.MetaArgs) {
   if (!data?.product) return [{ title: "PekkaBug" }];
   if (data.page === "scratch-board") {
@@ -443,7 +435,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 
 type LpProduct = Route.ComponentProps["loaderData"]["product"];
 
-/** Stand-in for the Twist Crawler while the store has no product with its handle: shown, not sold. */
+/** Stand-in for the Twist Crawler while the store has no product with its handle: buttons run in test mode. */
 function twistCrawlerPreviewProduct() {
   const money = (amount: string) => ({ amount, currencyCode: "USD" as const });
   const images = TC_PREVIEW_PRODUCT.images.flatMap((image) =>
@@ -465,17 +457,16 @@ function twistCrawlerPreviewProduct() {
     boxImage: null,
     priceRange: { minVariantPrice: money(TC_PREVIEW_PRODUCT.price) },
     variants: {
-      nodes: [
-        {
-          id: "gid://shopify/ProductVariant/twist-crawler-preview",
-          title: "Default Title",
-          sku: null,
-          availableForSale: false,
-          price: money(TC_PREVIEW_PRODUCT.price),
-          compareAtPrice: money(TC_PREVIEW_PRODUCT.compareAtPrice),
-          image: images[0] ?? null,
-        },
-      ],
+      nodes: TC_PREVIEW_PRODUCT.colors.map((color, index) => ({
+        id: `gid://shopify/ProductVariant/twist-crawler-preview-${index + 1}`,
+        title: color,
+        sku: null,
+        // "Available" so every button can be tried; the page runs them in test mode.
+        availableForSale: true,
+        price: money(TC_PREVIEW_PRODUCT.price),
+        compareAtPrice: money(TC_PREVIEW_PRODUCT.compareAtPrice),
+        image: null,
+      })),
     },
   } as unknown;
 }
@@ -518,7 +509,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const { page, product, reviews, saleActive, choices, preview } = loaderData;
   const isScratch = page === "scratch-board";
   const isTwist = page === "twist-crawler";
-  const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : isTwist ? TC_BUNDLE_TIERS : BUNDLE_TIERS;
+  const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
   // The microSD add-on belongs to the PekkaBug only.
   const rootAddon = useRouteLoaderData<typeof rootLoader>("root")?.addon ?? null;
   const addon = isScratch || isTwist ? null : rootAddon;
@@ -575,48 +566,22 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const rating = isScratch ? (SCRATCH_RATING ?? reviewSummary(reviews)) : (HERO_RATING ?? reviewSummary(reviews));
 
   if (isTwist) {
-    const twistRating = TC_RATING ?? reviewSummary(reviews);
     return (
       <SaleContext.Provider value={saleActive}>
-        <div className="lp sb tc">
-          {preview ? null : <ProductViewedTracker product={product} />}
-          <LpAnnouncement maxSavePercent={null} tiers={tiers} />
-          <LpHeader sections={{ videos: false, reviews: true }} />
-          <main id="main-content" tabIndex={-1}>
-            <section className="wrap hero" id="buy">
-              <Gallery cutout={null} images={product.images.nodes} title={product.title} />
-              <BuyBox
-                copy={preview ? { ...TC_HERO, soldOutLabel: "Preview: not on sale yet" } : TC_HERO}
-                productTitle={product.title}
-                rating={twistRating}
-                ratingLinked
-                offers={offers}
-                selected={selected}
-                onSelect={setQuantity}
-                addon={null}
-                addonChecked={false}
-                onAddonChange={setAddonChecked}
-                onBuy={buy}
-                busy={busy}
-                error={error}
-                available={Boolean(variantNode?.availableForSale)}
-              />
-            </section>
-            <TcProblem onShop={scrollToBundles} />
-            <TcWhy />
-            <TcMuscles onShop={scrollToBundles} />
-            <TcSteps />
-            <TcFeatures onShop={scrollToBundles} />
-            <TcCompare productImage={product.images.nodes[0] ?? null} />
-            <TcDetails />
-            <Reviews reviews={reviews} productTitle={product.title} summary={twistRating} eyebrow="" />
-            <TcGuarantee />
-            <TcFaq />
-            <TcFinal onShop={scrollToBundles} />
-          </main>
-          <LpFooter />
-          <TcStickyBar productImage={product.images.nodes[0] ?? null} onShop={scrollToBundles} />
-        </div>
+        {preview ? null : <ProductViewedTracker product={product} />}
+        <TwistCrawlerPage
+          product={{
+            id: product.id,
+            handle: product.handle,
+            title: product.title,
+            vendor: product.vendor,
+            images: product.images.nodes,
+            variants: product.variants.nodes,
+          }}
+          reviews={reviews}
+          rating={TC_RATING ?? reviewSummary(reviews)}
+          preview={preview}
+        />
       </SaleContext.Provider>
     );
   }
