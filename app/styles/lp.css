@@ -627,3 +627,19 @@ html:has(dialog.choice-about[open]){overflow:hidden}
 .lp.sb .eta{justify-content:center;text-align:center}
 .lp .ticks-acc{display:none}
 @media (max-width:620px){.lp .ticks-top{display:none}.lp .ticks-acc{display:grid;margin:4px 0 14px}}
+/* ================= Twist Crawler theme (.lp.sb.tc) =================
+ * Reuses the scratch board layout; fitness colours: deep navy, energy orange,
+ * cool off-white. Sans-serif headings.
+ */
+.lp.sb.tc{
+  --forest:#16243F;--forest-2:#22355A;--deep:#0E1830;--leaf:#5FA8FF;--leaf-soft:#E4EEFB;
+  --sun:#F2662E;--sun-dark:#C94D1B;--cream:#F7F8FB;--sand:#EEF1F6;--ladybug:#F2662E;
+  --ink:#1A2233;--muted:#5B6577;--line:#DDE3EC;--serif:var(--font);
+}
+.lp.sb.tc h1,.lp.sb.tc h2,.lp.sb.tc .headline{font-weight:800;letter-spacing:-.02em}
+.lp.sb.tc .bg-forest{color:#C9D4E6}
+.lp.sb.tc .lede-dark,.lp.sb.tc .benefits-dark .ben p{color:#B8C5DB}
+.lp.sb.tc .announce b{color:#fff}
+.lp.sb.tc .btn-buy:hover{background:var(--sun-dark)}
+.lp.sb.tc .choice.on,.lp.sb.tc .bundle.on{background:#F1F5FC}
+.lp.sb.tc .media>img.nat{border-radius:var(--r)}

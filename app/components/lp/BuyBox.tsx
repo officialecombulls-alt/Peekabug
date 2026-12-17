@@ -44,6 +44,8 @@ export type BuyBoxCopy = {
   details: Array<{ q: string; a: ReactNode }>;
   /** Button text while the bundle is being added, e.g. "Adding...". */
   busyLabel?: string;
+  /** Button text when the product can't be bought. Default "Sold out". */
+  soldOutLabel?: string;
 };
 
 /** One product in a "Choose your board" picker, shown instead of the bundles. */
@@ -256,7 +258,7 @@ export function BuyBox({
         ) : available ? (
           <span>Add to cart{selected ? ` · ${formatMoney(total, selected.currencyCode)}` : ""}</span>
         ) : (
-          <span>Sold out</span>
+          <span>{copy?.soldOutLabel ?? "Sold out"}</span>
         )}
       </button>
       {error ? (

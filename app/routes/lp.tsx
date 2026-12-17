@@ -27,6 +27,20 @@ import {
   ScratchStickyBar,
 } from "~/components/lp/ScratchBoardSections";
 import {
+  TC_HERO,
+  TcCompare,
+  TcDetails,
+  TcFaq,
+  TcFeatures,
+  TcFinal,
+  TcGuarantee,
+  TcMuscles,
+  TcProblem,
+  TcStickyBar,
+  TcSteps,
+  TcWhy,
+} from "~/components/lp/TwistCrawlerSections";
+import {
   Benefits,
   Compare,
   ExplorersCode,
@@ -52,6 +66,9 @@ import {
   SCRATCH_BUNDLE_TIERS,
   SCRATCH_CHOICES,
   SCRATCH_RATING,
+  TC_BUNDLE_TIERS,
+  TC_RATING,
+  TWIST_CRAWLER_HANDLE,
 } from "~/lib/lp-config";
 import {
   LP_BOX_IMAGE,
@@ -72,6 +89,7 @@ import {
 } from "~/lib/scratch-board-images";
 import { SCRATCH_BOARD_REVIEWS, SCRATCH_REVIEWS_ARE_SAMPLES } from "~/lib/scratch-board-reviews";
 import { productPageMeta } from "~/lib/seo";
+import { TC_PREVIEW_PRODUCT, TC_REVIEWS, TC_REVIEWS_ARE_SAMPLES } from "~/lib/twist-crawler";
 import { storefrontClientContext } from "~/lib/storefront";
 import type { loader as rootLoader } from "~/root";
 
@@ -349,6 +367,12 @@ export function meta({ data }: Route.MetaArgs) {
     const seoReviews = SCRATCH_REVIEWS_ARE_SAMPLES ? [] : data.reviews;
     return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, SCRATCH_FALLBACK_DESCRIPTION);
   }
+  if (data.page === "twist-crawler") {
+    const seoReviews = TC_REVIEWS_ARE_SAMPLES ? [] : data.reviews;
+    const meta = productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, TC_PREVIEW_PRODUCT.description);
+    // The preview product isn't in Shopify yet: keep it out of search.
+    return data.preview ? [...meta, { name: "robots", content: "noindex" }] : meta;
+  }
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
 }
 
@@ -360,6 +384,16 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     variables: { handle },
   });
   if (errors?.length) console.error(`Product page query failed: ${errors.map((e) => e.message).join("\n")}`);
+  if (handle === TWIST_CRAWLER_HANDLE) {
+    return {
+      page: "twist-crawler" as const,
+      preview: !data?.product,
+      choices: [],
+      product: data?.product ?? (twistCrawlerPreviewProduct() as NonNullable<NonNullable<typeof data>["product"]>),
+      reviews: TC_REVIEWS,
+      saleActive: Date.now() < SALE_END,
+    };
+  }
   if (!data?.product) throw new Response("Not Found", { status: 404 });
 
   // The scratch board has its own page and, for now, its own static reviews.
@@ -399,6 +433,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 
   return {
     page,
+    preview: false,
     choices,
     product,
     reviews: page === "scratch-board" ? SCRATCH_BOARD_REVIEWS : parseReviews(data.reviews?.nodes ?? []),
@@ -407,6 +442,43 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 }
 
 type LpProduct = Route.ComponentProps["loaderData"]["product"];
+
+/** Stand-in for the Twist Crawler while the store has no product with its handle: shown, not sold. */
+function twistCrawlerPreviewProduct() {
+  const money = (amount: string) => ({ amount, currencyCode: "USD" as const });
+  const images = TC_PREVIEW_PRODUCT.images.flatMap((image) =>
+    image ? [{ url: image.url, altText: image.altText ?? null, width: image.width ?? null, height: image.height ?? null }] : [],
+  );
+  return {
+    id: "gid://shopify/Product/twist-crawler-preview",
+    handle: TWIST_CRAWLER_HANDLE,
+    title: TC_PREVIEW_PRODUCT.title,
+    description: TC_PREVIEW_PRODUCT.description,
+    vendor: "",
+    seo: { title: null, description: null },
+    images: { nodes: images },
+    cutout: null,
+    videos: null,
+    whereImages: null,
+    giftImage: null,
+    specImages: null,
+    boxImage: null,
+    priceRange: { minVariantPrice: money(TC_PREVIEW_PRODUCT.price) },
+    variants: {
+      nodes: [
+        {
+          id: "gid://shopify/ProductVariant/twist-crawler-preview",
+          title: "Default Title",
+          sku: null,
+          availableForSale: false,
+          price: money(TC_PREVIEW_PRODUCT.price),
+          compareAtPrice: money(TC_PREVIEW_PRODUCT.compareAtPrice),
+          image: images[0] ?? null,
+        },
+      ],
+    },
+  } as unknown;
+}
 
 /** Same PRODUCT_VIEWED payload a product page publishes, for Shopify analytics and the pixel. */
 function ProductViewedTracker({ product }: { product: LpProduct }) {
@@ -443,12 +515,13 @@ function scrollToBundles(event?: React.MouseEvent) {
 }
 
 export default function ProductPage({ loaderData }: Route.ComponentProps) {
-  const { page, product, reviews, saleActive, choices } = loaderData;
+  const { page, product, reviews, saleActive, choices, preview } = loaderData;
   const isScratch = page === "scratch-board";
-  const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
+  const isTwist = page === "twist-crawler";
+  const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : isTwist ? TC_BUNDLE_TIERS : BUNDLE_TIERS;
   // The microSD add-on belongs to the PekkaBug only.
   const rootAddon = useRouteLoaderData<typeof rootLoader>("root")?.addon ?? null;
-  const addon = isScratch ? null : rootAddon;
+  const addon = isScratch || isTwist ? null : rootAddon;
 
   // Scratch board page: the product picked in "Choose your board" drives the gallery, headline and cart.
   const [chosen, setChosen] = useState(product.handle);
@@ -477,7 +550,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
 
   const offers = useMemo(() => (variant ? bundleOffers(tiers, variant) : []), [tiers, variant?.id, variant?.price.amount, variant?.compareAtPrice?.amount]);
   // No bundle savings on the scratch board page: a compare-at saving isn't a bundle saving.
-  const maxSave = isScratch ? null : maxSavePercent(offers);
+  const maxSave = isScratch || isTwist ? null : maxSavePercent(offers);
   const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
   const [addonChecked, setAddonChecked] = useState(false);
   const selected = offers.find((offer) => offer.quantity === quantity) ?? offers[0];
@@ -500,6 +573,53 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const videos = fieldVideos(product.videos);
   /** One rating for the hero line and the reviews summary, so they always match. */
   const rating = isScratch ? (SCRATCH_RATING ?? reviewSummary(reviews)) : (HERO_RATING ?? reviewSummary(reviews));
+
+  if (isTwist) {
+    const twistRating = TC_RATING ?? reviewSummary(reviews);
+    return (
+      <SaleContext.Provider value={saleActive}>
+        <div className="lp sb tc">
+          {preview ? null : <ProductViewedTracker product={product} />}
+          <LpAnnouncement maxSavePercent={null} tiers={tiers} />
+          <LpHeader sections={{ videos: false, reviews: true }} />
+          <main id="main-content" tabIndex={-1}>
+            <section className="wrap hero" id="buy">
+              <Gallery cutout={null} images={product.images.nodes} title={product.title} />
+              <BuyBox
+                copy={preview ? { ...TC_HERO, soldOutLabel: "Preview: not on sale yet" } : TC_HERO}
+                productTitle={product.title}
+                rating={twistRating}
+                ratingLinked
+                offers={offers}
+                selected={selected}
+                onSelect={setQuantity}
+                addon={null}
+                addonChecked={false}
+                onAddonChange={setAddonChecked}
+                onBuy={buy}
+                busy={busy}
+                error={error}
+                available={Boolean(variantNode?.availableForSale)}
+              />
+            </section>
+            <TcProblem onShop={scrollToBundles} />
+            <TcWhy />
+            <TcMuscles onShop={scrollToBundles} />
+            <TcSteps />
+            <TcFeatures onShop={scrollToBundles} />
+            <TcCompare productImage={product.images.nodes[0] ?? null} />
+            <TcDetails />
+            <Reviews reviews={reviews} productTitle={product.title} summary={twistRating} eyebrow="" />
+            <TcGuarantee />
+            <TcFaq />
+            <TcFinal onShop={scrollToBundles} />
+          </main>
+          <LpFooter />
+          <TcStickyBar productImage={product.images.nodes[0] ?? null} onShop={scrollToBundles} />
+        </div>
+      </SaleContext.Provider>
+    );
+  }
 
   if (isScratch) {
     const productImage = cutout ?? product.images.nodes[0] ?? null;
