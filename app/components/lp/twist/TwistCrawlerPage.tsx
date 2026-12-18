@@ -16,9 +16,9 @@ import { type Review, type ReviewSummary, Reviews, Stars } from "../Reviews";
 
 /**
  * The Twist Crawler page (/lp/twist-crawler). Layout and theme follow the
- * Reformly product page the owner picked as a reference: white page, deep indigo
- * text, a violet accent, soft lavender panels and Plus Jakarta Sans (`.tc` in
- * twist-crawler.css).
+ * Reformly product page the owner picked as a reference (Plus Jakarta Sans), in
+ * the product's own colours (`.tc` in twist-crawler.css). One buy button: it puts
+ * the chosen colour and quantity in the cart and goes straight to checkout.
  */
 
 const NAME = "Twist Crawler";
@@ -288,13 +288,10 @@ function BuyBox({ product, rating, state }: { product: TcProduct; rating: Review
             +
           </button>
         </div>
-        <button type="submit" {...state.addProps} className="tc-btn tc-btn-dark" id="atc" disabled={state.busy || !variant.availableForSale}>
-          {variant.availableForSale ? (state.busy ? "Adding..." : "Add to cart") : "Sold out"}
+        <button type="submit" {...state.addProps} data-checkout className="tc-btn tc-btn-main" id="atc" disabled={state.busy || !variant.availableForSale}>
+          {variant.availableForSale ? (state.busy ? "Going to checkout..." : "Buy it now") : "Sold out"}
         </button>
       </div>
-      <button type="submit" {...state.addProps} data-checkout className="tc-btn tc-btn-main" disabled={state.busy || !variant.availableForSale}>
-        {variant.availableForSale ? "Buy it now" : "Sold out"}
-      </button>
       {state.error ? (
         <p className="tc-error" role="alert">
           {state.error}
@@ -546,7 +543,7 @@ const COMPARE: Array<[string, string, string]> = [
   ["Impact on knees", "Low, padded rests", "Depends on the class"],
 ];
 
-function Compare({ image }: { image: LpImage }) {
+function Compare() {
   return (
     <section className="tc-section" id="compare">
       <div className="tc-wrap">
@@ -561,7 +558,6 @@ function Compare({ image }: { image: LpImage }) {
               <tr>
                 <th scope="col"><span className="sr-only">Compared on</span></th>
                 <th scope="col" className="us">
-                  {image?.url ? <img src={shopifyImageUrl(image.url, { width: 200 })} alt="" width={64} height={64} /> : null}
                   {NAME}
                 </th>
                 <th scope="col">Gym</th>
@@ -741,8 +737,8 @@ function StickyBar({ state, image, title }: { state: BuyState; image: LpImage; t
             {colorOf(variant)} · {formatMoney(Number(variant.price.amount) * state.quantity, variant.price.currencyCode)}
           </span>
         </div>
-        <button type="submit" {...state.addProps} className="tc-btn tc-btn-main" disabled={state.busy || !variant.availableForSale}>
-          {variant.availableForSale ? (state.busy ? "Adding..." : "Add to cart") : "Sold out"}
+        <button type="submit" {...state.addProps} data-checkout className="tc-btn tc-btn-main" disabled={state.busy || !variant.availableForSale}>
+          {variant.availableForSale ? "Buy it now" : "Sold out"}
         </button>
       </div>
     </div>
@@ -843,7 +839,7 @@ export function TwistCrawlerPage({
         <Problem />
         <Benefits />
         <Features />
-        <Compare image={colorImage} />
+        <Compare />
         <Specs />
         {reviews.length ? (
           <div className="tc-reviews">
