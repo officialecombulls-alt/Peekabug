@@ -1,16 +1,15 @@
 /* Twist Crawler page (/lp/twist-crawler). Layout and font (Plus Jakarta Sans)
- * follow the Reformly page the owner chose as a reference; colours come from the
- * product itself: milky-white body (white page, warm cream panels), peach trim
- * (clay accent, deepened to #B85A33 so white button text passes contrast) and
- * the warm charcoal of its grips and shadows for text.
+ * follow the Reformly page the owner chose as a reference; colours follow the
+ * Jovs 4D mask page: white page, soft nude panels, near-black text and a mocha
+ * brown accent (#7A5641, dark enough for white button text).
  */
 @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-display:swap;font-weight:400 800;src:url(/fonts/plus-jakarta-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 .lp.tc{
-  --ivory:#fff;--stone:#FAF5EF;--sand-2:#F0E6DA;--navy:#2A2522;--navy-2:#433B36;--ink:#2A2522;--muted:#6D645D;
-  --terra:#B85A33;--terra-dark:#9C4A28;--peach:#F6DCCB;--line:#EEE6DC;--r:20px;
+  --ivory:#fff;--stone:#F7F3EE;--sand-2:#EDE5DC;--navy:#1A1A1A;--navy-2:#3A3633;--ink:#1A1A1A;--muted:#6B6560;
+  --terra:#7A5641;--terra-dark:#5E4132;--peach:#E9DCD0;--line:#E9E4DE;--r:20px;
   /* shared components (reviews, cart drawer) read these */
-  --forest:#2A2522;--forest-2:#433B36;--deep:#1C1816;--leaf:#B85A33;--leaf-soft:#FBEDE4;--sun:#B85A33;--sun-dark:#9C4A28;--cream:#fff;
+  --forest:#1A1A1A;--forest-2:#3A3633;--deep:#111111;--leaf:#7A5641;--leaf-soft:#F4ECE5;--sun:#7A5641;--sun-dark:#5E4132;--cream:#fff;
   --font:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;--display:'Plus Jakarta Sans',system-ui,sans-serif;
   background:#fff;color:var(--ink);font-family:var(--font)
 }
@@ -67,7 +66,7 @@
 .tc-arrow{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .tc-arrow:hover{background:#fff}
 .tc-arrow.prev{left:14px}.tc-arrow.next{right:14px}
-.tc-counter{position:absolute;bottom:14px;right:14px;padding:4px 10px;border-radius:99px;background:rgba(28,39,64,.75);color:#fff;font-size:12.5px;font-weight:700}
+.tc-counter{position:absolute;bottom:14px;right:14px;padding:4px 10px;border-radius:99px;background:rgba(26,26,26,.75);color:#fff;font-size:12.5px;font-weight:700}
 .tc-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .tc-thumbs button{flex:0 0 auto;width:74px;height:74px;padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;opacity:.7}
 .tc-thumbs button.on{border-color:var(--navy);opacity:1}
@@ -132,7 +131,7 @@
 .tc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .tc-card{padding:30px 28px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
 .tc-card p{margin:0;font-size:15.5px;line-height:1.6}
-.tc-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#FBEDE7;color:var(--terra);margin-bottom:20px}
+.tc-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#F4ECE5;color:var(--terra);margin-bottom:20px}
 .tc-icon svg{width:26px;height:26px}
 
 /* steps */
@@ -288,8 +287,8 @@
 .tc-table thead th:first-child{text-align:left}
 .tc-qty-row .tc-btn-main{width:100%}
 /* The cart drawer lives outside the page: give it the same colours and font here. */
-html:has(.lp.tc) dialog.drawer{--forest:#2A2522;--forest-2:#433B36;--deep:#1C1816;--leaf:#B85A33;--leaf-soft:#FBEDE4;--sun:#B85A33;--sun-dark:#9C4A28;--gold:#F6DCCB;--cream:#FAF5EF;--ladybug:#B85A33;--ink:#2A2522;--muted:#6D645D;--line:#EEE6DC;--font:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif}
-html:has(.lp.tc) dialog.drawer::backdrop{background:rgba(42,37,34,.45)}
+html:has(.lp.tc) dialog.drawer{--forest:#1A1A1A;--forest-2:#3A3633;--deep:#111111;--leaf:#7A5641;--leaf-soft:#F4ECE5;--sun:#7A5641;--sun-dark:#5E4132;--gold:#E9DCD0;--cream:#F7F3EE;--ladybug:#7A5641;--ink:#1A1A1A;--muted:#6B6560;--line:#E9E4DE;--font:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif}
+html:has(.lp.tc) dialog.drawer::backdrop{background:rgba(26,26,26,.45)}
 
 /* Reformly-style sections */
 .tc-week{display:inline-block;margin-bottom:8px;font-size:13px;font-weight:800;color:var(--terra)}
@@ -328,3 +327,34 @@ html:has(.lp.tc) dialog.drawer::backdrop{background:rgba(42,37,34,.45)}
 @media (max-width:700px){.tc-trust{grid-template-columns:1fr 1fr}.tc-feel b{font-size:24px}.tc-feel>div{padding:22px 14px}}
 .lp.tc .tc-disclaimer{margin:28px auto 0}
 .lp.tc .tc-stats{background:#fff;border-bottom:1px solid var(--line)}
+
+/* spacing and responsive pass */
+.lp.tc .tc-tint .tc-eyebrow,.lp.tc .tc-final .tc-eyebrow{background:#fff}
+.lp.tc .tc-footer{padding-bottom:112px}
+.tc-sticky-txt b{text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1000px){
+  .tc-hero{padding-bottom:48px}
+  .tc-section,.tc-final{padding:80px 0}
+}
+@media (max-width:700px){
+  .tc-wrap{padding:0 18px}
+  .tc-hero{padding-bottom:36px}
+  .tc-section,.tc-final,.lp.tc .tc-reviews .section{padding:56px 0}
+  .tc-head{margin-bottom:32px}
+  .lp.tc h2{font-size:clamp(26px,7.4vw,32px)}
+  .tc-lede{font-size:16px}
+  .tc-stats div{padding:24px 8px}
+  .tc-stats div:nth-child(n+3){border-top:1px solid var(--line)}
+  .tc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:24px}
+  .tc-tabs button{padding:0 6px;height:42px;font-size:13.5px}
+  .tc-split,.tc-move{gap:26px}
+  .tc-btn{height:54px;padding:0 22px}
+}
+@media (max-width:360px){
+  .tc-wrap{padding:0 14px}
+  .tc-badges span{font-size:10.5px}
+  .tc-tabs button{font-size:12.5px}
+}
+.tc-save,.tc-price b,.tc-price s{white-space:nowrap}
+.tc-price{flex-wrap:wrap;row-gap:6px}
+@media (min-width:701px) and (max-width:1000px){.tc-gallery{max-width:620px;width:100%;margin:0 auto}}

@@ -1,12 +1,20 @@
 import { useMemo } from "react";
+import { useLocation } from "react-router";
 
 import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer } from "~/lib/cart-drawer";
 import { shopifyImageUrl } from "~/lib/image";
-import { ADDON_PRODUCT_HANDLE, bundleTiersFor, LP_PRODUCT_HANDLE, RETURN_DAYS, SHIPPING, TWIST_CRAWLER_HANDLE } from "~/lib/lp-config";
+import {
+  ADDON_PRODUCT_HANDLE,
+  bundleTiersFor,
+  LP_PRODUCT_HANDLE,
+  RETURN_DAYS,
+  SCRATCH_BOARD_HANDLE,
+  SHIPPING,
+  TWIST_CRAWLER_HANDLE,
+} from "~/lib/lp-config";
 import { formatMoney, type Money } from "~/lib/money";
 
-import { LP_HOME } from "./LpPage";
 import type { CartableVariant } from "./useBundleCart";
 import { useBundleCart } from "./useBundleCart";
 
@@ -164,6 +172,19 @@ function Upsell({ addon, sdQuantity }: { addon: CartableVariant; sdQuantity: num
   );
 }
 
+/** Empty-cart copy for the landing page that is open (the drawer is shared by every page). */
+const EMPTY_CART: Record<string, { cta: string; line: string }> = {
+  [LP_PRODUCT_HANDLE]: { cta: "Shop the PekkaBug", line: "Every expedition starts with one camera." },
+  [SCRATCH_BOARD_HANDLE]: { cta: "Shop the scratch board", line: "Calmer nail trims start here." },
+  [TWIST_CRAWLER_HANDLE]: { cta: "Shop the Twist Crawler", line: "Your 15-minute routine starts here." },
+};
+
+function useEmptyCartCopy() {
+  const { pathname } = useLocation();
+  const handle = /^\/lp\/([^/]+)/.exec(pathname)?.[1] ?? LP_PRODUCT_HANDLE;
+  return { href: `/lp/${handle}#buy`, ...(EMPTY_CART[handle] ?? EMPTY_CART[LP_PRODUCT_HANDLE]) };
+}
+
 /**
  * Cart lines, nudges, totals and checkout. Shared by the drawer and the /cart
  * page. Every amount shown comes from the Shopify cart, never computed here.
@@ -174,6 +195,7 @@ export function CartContents({ addon, inDrawer }: { addon: CartableVariant | nul
   const cost = useCart((state) => state.data.cost);
   const checkoutUrl = useCart((state) => state.data.checkoutUrl);
   const totalsPending = useCart((state) => state.pending.cost === true || state.revalidating === true);
+  const emptyCopy = useEmptyCartCopy();
 
   const { cameraLine, addonLine, camera } = useMemo(() => {
     const isAddon = (line: CartLine) =>
@@ -213,16 +235,16 @@ export function CartContents({ addon, inDrawer }: { addon: CartableVariant | nul
           <p>
             <b>Your cart is empty</b>
             <br />
-            Every expedition starts with one camera.
+            {emptyCopy.line}
           </p>
           <a
             className="btn btn-buy"
-            href={`${LP_HOME}#buy`}
+            href={emptyCopy.href}
             onClick={() => {
               if (inDrawer) closeCartDrawer();
             }}
           >
-            Shop the PekkaBug
+            {emptyCopy.cta}
           </a>
         </div>
       </div>
