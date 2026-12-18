@@ -1,28 +1,27 @@
-/* Twist Crawler page (/lp/twist-crawler): its own look.
- * Colours from the product photos: warm ivory and stone (the living rooms and the
- * Milky White model), deep navy (Navy Black model), terracotta for buttons.
- * Archivo for headings (athletic, slightly condensed), Manrope for text.
+/* Twist Crawler page (/lp/twist-crawler). Theme modelled on the Reformly product
+ * page the owner chose as a reference: white page, deep indigo text (#1B203F),
+ * violet accent, soft lavender panels (#F2F2FD), cool grey lines (#EAECF0) and
+ * Plus Jakarta Sans throughout.
  */
-@font-face{font-family:'Archivo';font-style:normal;font-display:swap;font-weight:500 900;font-stretch:62% 125%;src:url(/fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Manrope';font-style:normal;font-display:swap;font-weight:400 800;src:url(/fonts/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-display:swap;font-weight:400 800;src:url(/fonts/plus-jakarta-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 .lp.tc{
-  --ivory:#fff;--stone:#F6F5F2;--sand-2:#E6E3DD;--navy:#1C2740;--navy-2:#2A3756;--ink:#191B1F;--muted:#62666E;
-  --terra:#D9592F;--terra-dark:#B8461F;--line:#ECEAE6;--r:22px;
+  --ivory:#fff;--stone:#F5F4FE;--sand-2:#E7E5F8;--navy:#1B203F;--navy-2:#2B3160;--ink:#1B203F;--muted:#5D6177;
+  --terra:#6A55E8;--terra-dark:#5240CF;--line:#EAECF0;--r:20px;
   /* shared components (reviews, cart drawer) read these */
-  --forest:#1C2740;--forest-2:#2A3756;--deep:#121A2C;--leaf:#D9592F;--leaf-soft:#F3E7DC;--sun:#D9592F;--sun-dark:#B8461F;--cream:#F6F2EB;
-  --font:'Manrope',system-ui,-apple-system,sans-serif;--display:'Archivo','Manrope',system-ui,sans-serif;
+  --forest:#1B203F;--forest-2:#2B3160;--deep:#12152B;--leaf:#6A55E8;--leaf-soft:#EEEBFD;--sun:#6A55E8;--sun-dark:#5240CF;--cream:#fff;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;--display:'Plus Jakarta Sans',system-ui,sans-serif;
   background:#fff;color:var(--ink);font-family:var(--font)
 }
-.lp.tc h1,.lp.tc h2,.lp.tc h3{font-family:var(--display);font-stretch:88%;color:var(--navy);letter-spacing:-.015em}
-.lp.tc h1{font-size:clamp(32px,3.3vw,46px);font-weight:800;line-height:1.02;text-transform:uppercase;margin:6px 0 12px}
-.lp.tc h2{font-size:clamp(30px,3.6vw,48px);font-weight:800;line-height:1.04;text-transform:uppercase}
-.lp.tc h3{font-size:21px;font-weight:700}
+.lp.tc h1,.lp.tc h2,.lp.tc h3{font-family:var(--display);color:var(--navy);letter-spacing:-.025em}
+.lp.tc h1{font-size:clamp(30px,3vw,40px);font-weight:800;line-height:1.12;margin:8px 0 10px}
+.lp.tc h2{font-size:clamp(28px,3.2vw,42px);font-weight:800;line-height:1.12}
+.lp.tc h3{font-size:20px;font-weight:700}
 .tc-wrap{max-width:1200px;margin:0 auto;padding:0 22px}
 .tc-section{padding:96px 0}
 .tc-tint{background:var(--stone)}
 .tc-section+.tc-section:not(.tc-tint){border-top:1px solid var(--line)}
-.tc-eyebrow{display:inline-block;font:700 12.5px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--terra);margin-bottom:14px}
+.tc-eyebrow{display:inline-block;padding:7px 14px;border-radius:99px;background:var(--stone);font:700 13px/1 var(--font);letter-spacing:.02em;color:var(--terra);margin-bottom:16px}
 .tc-lede{font-size:17.5px;line-height:1.65;color:var(--muted);max-width:620px}
 .tc-head{text-align:center;max-width:720px;margin:0 auto 46px}
 .tc-head .tc-lede{margin:0 auto}
@@ -33,7 +32,7 @@
 .tc-rev>div:last-child{order:1}
 
 /* buttons */
-.tc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:58px;padding:0 30px;border:0;border-radius:999px;font:800 15.5px var(--font);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .15s,transform .15s}
+.tc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:58px;padding:0 30px;border:0;border-radius:999px;font:700 16.5px var(--font);letter-spacing:0;text-decoration:none;cursor:pointer;transition:background .15s,transform .15s}
 .tc-btn:active{transform:scale(.98)}
 .tc-btn:disabled{opacity:.55;cursor:not-allowed}
 .tc-btn-main{background:var(--terra);color:#fff;width:100%}
@@ -43,7 +42,7 @@
 .tc-inline{width:auto;margin-top:8px}
 
 /* announce + header */
-.tc-announce{display:flex;justify-content:center;gap:28px;padding:9px 16px;background:var(--stone);color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.04em}
+.tc-announce{display:flex;justify-content:center;gap:28px;padding:10px 16px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;letter-spacing:.04em}
 .tc-announce span+span::before{content:"·";margin-right:28px;opacity:.5}
 .tc-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .tc-header .tc-wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:20px}
@@ -248,3 +247,41 @@
 .lp.tc .tc-btn-main,.lp.tc .tc-btn-dark{color:#fff}
 .tc-gallery,.tc-buy,.tc-split>*,.tc-move>*{min-width:0}
 .lp.tc .tc-footer a:hover{color:var(--terra)}
+
+/* Reformly-style details */
+.tc-kicker{border:0;background:var(--stone);color:var(--terra);letter-spacing:.02em;text-transform:none;font-size:13px}
+.tc-price b{font-family:var(--display);font-weight:800;font-size:30px}
+.tc-save{background:#E8F6EE;color:#13804A;text-transform:none;letter-spacing:0;font-size:13.5px;border-radius:99px;padding:5px 12px}
+.tc-ticks svg{background:var(--terra)}
+.tc-btn-dark{background:var(--navy)}
+.tc-badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.tc-badges span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1px solid var(--line);border-radius:14px;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink)}
+.tc-badges svg{width:22px;height:22px;fill:none;stroke:var(--terra);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tc-included{border:1px solid #D0D5DD;border-radius:14px;overflow:hidden;margin:0 0 18px}
+.tc-included-head{margin:0;padding:11px 16px;background:#F2F2FD;border-bottom:1px solid #D0D5DD;font-weight:800;font-size:14px;color:var(--navy)}
+.tc-included ul{list-style:none;margin:0;padding:4px 16px}
+.tc-included li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:14.5px;color:var(--ink)}
+.tc-included li+li{border-top:1px dashed var(--line)}
+.tc-included b{color:#13804A;font-size:13px}
+.tc-stats{background:var(--stone);border:0}
+.tc-stats div+div{border-left-color:var(--sand-2)}
+.tc-stats b{font-weight:800;font-stretch:normal;letter-spacing:-.02em}
+.tc-stats span{letter-spacing:.02em;text-transform:none;font-size:14px}
+.tc-tabs button.on{background:var(--terra);border-color:var(--terra)}
+.tc-move h3{text-transform:none;font-size:28px}
+.tc-num{font-stretch:normal;font-size:44px;color:var(--terra)}
+.tc-steps li{background:var(--stone);border:0}
+.tc-card{background:#fff}
+.tc-icon{background:var(--stone);color:var(--terra)}
+.tc-specs dt{text-transform:none;letter-spacing:0;font-size:15px}
+.tc-table{max-width:820px;margin:0 auto}
+.tc-table td{text-align:left;font-weight:600}
+.tc-table td .tc-yes,.tc-table td .tc-no{width:22px;height:22px;font-size:12px;margin-right:10px;vertical-align:middle}
+.tc-table .us{background:#F2F2FD}
+.tc-table thead th{text-align:left;font-family:var(--font);text-transform:none;letter-spacing:0;font-size:16px;color:var(--navy)}
+.tc-table thead .us img{margin:0 0 10px}
+.tc-yes{background:var(--terra)}
+.tc-seal{border-color:var(--terra);color:var(--terra)}
+.tc-sticky-txt b{text-transform:none}
+.tc-final{background:var(--stone)}
+@media (max-width:700px){.tc-badges span{font-size:11.5px}.tc-table td .tc-yes,.tc-table td .tc-no{display:none}}

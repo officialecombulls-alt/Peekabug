@@ -15,9 +15,10 @@ import { Logo } from "../Logo";
 import { type Review, type ReviewSummary, Reviews, Stars } from "../Reviews";
 
 /**
- * The Twist Crawler page (/lp/twist-crawler): its own design, colours (`.tc` in
- * twist-crawler.css: warm ivory like the product's living-room photos, navy from
- * the Navy Black model, terracotta buttons) and fonts (Archivo headings, Manrope text).
+ * The Twist Crawler page (/lp/twist-crawler). Layout and theme follow the
+ * Reformly product page the owner picked as a reference: white page, deep indigo
+ * text, a violet accent, soft lavender panels and Plus Jakarta Sans (`.tc` in
+ * twist-crawler.css).
  */
 
 const NAME = "Twist Crawler";
@@ -72,6 +73,7 @@ function scrollToBuy(event?: React.MouseEvent) {
 }
 
 const colorOf = (variant: TcVariant) => variant.selectedOptions.find((option) => option.name === "Color")?.value ?? variant.title;
+const saveAmount = (variant: TcVariant) => Math.max(0, Number(variant.compareAtPrice?.amount ?? 0) - Number(variant.price.amount));
 const savePercent = (variant: TcVariant) => {
   const was = Number(variant.compareAtPrice?.amount ?? 0);
   const now = Number(variant.price.amount);
@@ -230,7 +232,7 @@ function BuyBox({ product, rating, state }: { product: TcProduct; rating: Review
   ];
   return (
     <div className="tc-buy">
-      <span className="tc-kicker">Spine twist &amp; core trainer</span>
+      <span className="tc-kicker">Low-impact core &amp; back trainer</span>
       {rating ? (
         <a className="tc-rating" href="#reviews">
           <Stars rating={rating.average} />
@@ -247,7 +249,7 @@ function BuyBox({ product, rating, state }: { product: TcProduct; rating: Review
         {save ? (
           <>
             <s>{formatMoney(Number(variant.compareAtPrice!.amount) * quantity, variant.compareAtPrice!.currencyCode)}</s>
-            <span className="tc-save">Save {save}%</span>
+            <span className="tc-save">Save {formatMoney(saveAmount(variant) * quantity, variant.price.currencyCode)}</span>
           </>
         ) : null}
       </div>
@@ -299,10 +301,29 @@ function BuyBox({ product, rating, state }: { product: TcProduct; rating: Review
         </p>
       ) : null}
 
-      <div className="tc-assure">
-        <span>🚚 {SHIPPING.freeShipping ? "Free shipping" : "Fast shipping"}</span>
-        <span>↩︎ {RETURN_DAYS}-day returns</span>
-        <span>🔒 Secure checkout</span>
+      <div className="tc-badges">
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></svg>
+          {SHIPPING.freeShipping ? "Free US shipping" : "Fast shipping"}
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" /></svg>
+          {RETURN_DAYS}-day money back
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+          Secure checkout
+        </span>
+      </div>
+
+      <div className="tc-included">
+        <p className="tc-included-head">Included with your order</p>
+        <ul>
+          <li><span>Follow-along workout guide</span><b>Included</b></li>
+          <li><span>Non-slip floor mat</span><b>Included</b></li>
+          <li><span>Phone holder for guided workouts</span><b>Included</b></li>
+          <li><span>{SHIPPING.freeShipping ? "Free US shipping" : "Tracked shipping"}</span><b>{SHIPPING.freeShipping ? "Free" : "Included"}</b></li>
+        </ul>
       </div>
 
       <div className="tc-info">
@@ -516,45 +537,42 @@ function Features() {
   );
 }
 
-const COMPARE: Array<[string, boolean, boolean, boolean]> = [
-  ["Works core, back, arms & legs", true, false, true],
-  ["Stretches and rotates the spine", true, false, false],
-  ["Easy on knees and wrists", true, false, true],
-  ["Beginner friendly", true, false, false],
-  ["At home, any time", true, true, false],
-  ["One-time cost", true, true, false],
+const COMPARE: Array<[string, string, string]> = [
+  ["Cost", "One-time price", "Monthly membership"],
+  ["Getting there", "Already home", "Drive, park, change"],
+  ["When you train", "Any time, any day", "Opening hours"],
+  ["Session length", "10-20 minutes", "Usually an hour+"],
+  ["Spine twist & stretch", "Built into every move", "Find the right machine"],
+  ["Impact on knees", "Low, padded rests", "Depends on the class"],
 ];
 
 function Compare({ image }: { image: LpImage }) {
-  const mark = (yes: boolean) => <span className={yes ? "tc-yes" : "tc-no"} role="img" aria-label={yes ? "Yes" : "No"}>{yes ? "✓" : "✕"}</span>;
   return (
     <section className="tc-section" id="compare">
       <div className="tc-wrap">
         <div className="tc-head">
-          <span className="tc-eyebrow">Why it&apos;s different</span>
-          <h2>More than an ab roller. Less than a gym.</h2>
-          <p className="tc-lede">Ab wheels strain wrists and lower backs. Gyms cost every month. The {NAME} does the job at home.</p>
+          <span className="tc-eyebrow">{NAME} vs. the gym</span>
+          <h2>Skip the commute. Keep the workout.</h2>
+          <p className="tc-lede">Everything you need for a core and back routine, in the corner of your living room.</p>
         </div>
         <div className="tc-table-wrap">
           <table className="tc-table">
             <thead>
               <tr>
-                <th scope="col"><span className="sr-only">Feature</span></th>
+                <th scope="col"><span className="sr-only">Compared on</span></th>
                 <th scope="col" className="us">
-                  {image?.url ? <img src={shopifyImageUrl(image.url, { width: 200 })} alt="" width={72} height={72} /> : null}
+                  {image?.url ? <img src={shopifyImageUrl(image.url, { width: 200 })} alt="" width={64} height={64} /> : null}
                   {NAME}
                 </th>
-                <th scope="col">Ab roller</th>
                 <th scope="col">Gym</th>
               </tr>
             </thead>
             <tbody>
-              {COMPARE.map(([label, us, roller, gym]) => (
+              {COMPARE.map(([label, us, gym]) => (
                 <tr key={label}>
                   <th scope="row">{label}</th>
-                  <td className="us">{mark(us)}</td>
-                  <td>{mark(roller)}</td>
-                  <td>{mark(gym)}</td>
+                  <td className="us"><span className="tc-yes" aria-hidden="true">✓</span>{us}</td>
+                  <td><span className="tc-no" aria-hidden="true">✕</span>{gym}</td>
                 </tr>
               ))}
             </tbody>
@@ -820,10 +838,10 @@ export function TwistCrawlerPage({
           <BuyBox product={product} rating={rating} state={state} />
         </section>
         <Stats />
-        <Problem />
         <Moves />
-        <Benefits />
         <Steps />
+        <Problem />
+        <Benefits />
         <Features />
         <Compare image={colorImage} />
         <Specs />
