@@ -167,6 +167,12 @@
 .tc-specs dd{margin:0;color:var(--ink)}
 
 /* reviews (shared component) */
+.lp.tc .tc-import{padding:36px 20px;background:var(--stone);scroll-margin-top:90px}
+.lp.tc .tc-import p{max-width:62ch;margin:14px auto}
+.lp.tc .tc-import input{max-width:100%;font:inherit;font-size:14px}
+.lp.tc .tc-import [role=alert]{color:#912d18}
+.lp.tc .tc-reviews#reviews{scroll-margin-top:90px}
+.lp.tc .tc-import + .section{padding-top:36px}
 .lp.tc .tc-reviews .section{background:#fff;padding:96px 0;border-top:1px solid var(--line)}
 .lp.tc .tc-reviews h2{text-align:center}
 .lp.tc .tc-reviews .eyebrow{background:none;color:var(--terra);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { BRAND } from "~/lib/brand";
@@ -22,6 +22,7 @@ import { type DisplayReview, type ReviewSummary, Reviews, Stars } from "../Revie
  */
 
 const NAME = "Twist Crawler";
+const ReviewImportPreview = lazy(() => import("./ReviewImportPreview"));
 
 type Money = { amount: string; currencyCode: string };
 type Img = NonNullable<LpImage>;
@@ -833,7 +834,9 @@ export function TwistCrawlerPage({
   product,
   reviews,
   rating,
+  reviewPreview = false,
 }: {
+  reviewPreview?: boolean;
   product: TcProduct;
   reviews: DisplayReview[];
   rating: ReviewSummary | null;
@@ -911,7 +914,7 @@ export function TwistCrawlerPage({
       <main id="main-content" tabIndex={-1}>
         <section className="tc-wrap tc-hero" id="buy">
           <Gallery images={images} title={product.title} />
-          <BuyBox product={product} rating={rating} state={state} />
+          <BuyBox product={product} rating={reviewPreview ? null : rating} state={state} />
         </section>
         <Stats />
         <Plan />
@@ -922,7 +925,11 @@ export function TwistCrawlerPage({
         <Compare />
         <Research />
         <Specs />
-        {reviews.length ? (
+        {reviewPreview ? (
+          <Suspense fallback={<div id="reviews">Loading review preview…</div>}>
+            <ReviewImportPreview productTitle={product.title} />
+          </Suspense>
+        ) : reviews.length ? (
           <div className="tc-reviews">
             <Reviews
               reviews={reviews}

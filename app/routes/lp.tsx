@@ -370,7 +370,7 @@ export function meta({ data }: Route.MetaArgs) {
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
 }
 
-export async function loader({ context, params }: Route.LoaderArgs) {
+export async function loader({ context, params, request }: Route.LoaderArgs) {
   const handle = params.handle;
   if (!handle) throw new Response("Not Found", { status: 404 });
 
@@ -381,8 +381,12 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   if (!data?.product) throw new Response("Not Found", { status: 404 });
   if (handle === TWIST_CRAWLER_HANDLE) {
     if (!data.product.variants.nodes.length) throw new Response("Not Found", { status: 404 });
+    const url = new URL(request.url);
+    const reviewPreview = url.searchParams.get("reviewPreview") === "csv" &&
+      (url.hostname.endsWith(".myshopify.dev") || url.hostname === "localhost" || url.hostname === "127.0.0.1");
     return {
       page: "twist-crawler" as const,
+      reviewPreview,
       choices: [],
       product: data.product,
       reviews: TC_REVIEWS,
@@ -545,6 +549,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             variants: product.variants.nodes,
           }}
           reviews={reviews}
+          reviewPreview={loaderData.reviewPreview}
           rating={reviewSummary(reviews)}
         />
       </SaleContext.Provider>

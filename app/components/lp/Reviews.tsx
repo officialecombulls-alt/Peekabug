@@ -187,9 +187,11 @@ export function Reviews({
   productTitle,
   summary: summaryOverride,
   eyebrow = "Explorer reports",
+  importPreview = false,
   notice,
 }: {
   reviews: DisplayReview[];
+  importPreview?: boolean;
   productTitle: string;
   /** Small label above the heading; pass "" to hide it. */
   eyebrow?: string;
@@ -203,6 +205,7 @@ export function Reviews({
   const [mediaOnly, setMediaOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>("top");
   const [shown, setShown] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(0);
 
   const list = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -224,15 +227,20 @@ export function Reviews({
   const summary = summaryOverride ?? reviewSummary(reviews);
   const hasMedia = reviews.some((review) => review.photo?.url);
   const countLabel = reviews.some((review) => review.rating == null) ? "rating" : "review";
-  const resetPaging = () => setShown(PAGE_SIZE);
+  const resetPaging = () => {
+    setShown(PAGE_SIZE);
+    setPage(0);
+  };
+  const previewSize = 20;
+  const visible = importPreview ? list.slice(page * previewSize, (page + 1) * previewSize) : list.slice(0, shown);
   const filtering = Boolean(query.trim() || stars || mediaOnly);
 
   return (
-    <section className="section bg-cream" id="reviews">
+    <section className="section bg-cream" id={importPreview ? undefined : "reviews"}>
       <div className="wrap">
         <div className="center head head-tight">
           {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
-          <h2>Customer reviews</h2>
+          <h2>{importPreview ? "Review import preview" : "Customer reviews"}</h2>
           {notice ? <p className="rv-notice">{notice}</p> : null}
         </div>
         <div className="rv-sum">
@@ -282,6 +290,18 @@ export function Reviews({
               </button>
             ) : null}
           </div>
+          {importPreview && list.length > 0 ? (
+            <label className="rv-sort">
+              {list.length.toLocaleString("en-US")} entries
+              <select aria-label="Review page" value={page} onChange={(event) => setPage(Number(event.target.value))}>
+                {Array.from({ length: Math.ceil(list.length / previewSize) }, (_, index) => (
+                  <option key={index} value={index}>
+                    {index * previewSize + 1}–{Math.min(list.length, (index + 1) * previewSize)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label className="rv-sort">
             Sort by:
             <select value={sort} onChange={(event) => (setSort(event.target.value as SortKey), resetPaging())}>
@@ -295,7 +315,7 @@ export function Reviews({
         </div>
 
         <div className="rv-list">
-          {list.slice(0, shown).map((review) => (
+          {visible.map((review) => (
             <article className="rv" key={review.id}>
               <div className="rv-who">
                 <span className="rv-avatar" aria-hidden="true">
@@ -365,7 +385,7 @@ export function Reviews({
           ) : null}
         </div>
 
-        {list.length > shown ? (
+        {!importPreview && list.length > shown ? (
           <div className="rv-more">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShown((n) => n + PAGE_SIZE)}>
               Show more reviews
