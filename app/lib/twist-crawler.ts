@@ -24,49 +24,49 @@ export const TC_SWATCHES: Record<string, string> = {
   "Navy Black": "#1F2B4A",
 };
 
-// Editorial summaries, newest first. Only four supplied links specified a
+// Supplied reviews, newest first. Only four supplied links specified a
 // star filter. Leave the other two unscored and out of the average.
 function amazonReview(
-  id: string, name: string, date: string, color: string, rating: number | null, title: string, body: string,
+  id: string, name: string, date: string, color: string, rating: number | null, title: string | null, body: string,
 ): DisplayReview {
   return {
     id, name, date, rating, title, body,
     photo: null,
     verified: false,
     reply: null,
-    source: { name: "Amazon", url: `https://www.amazon.com/portal/customer-reviews/srp/-/${id}/ref=cm_cr_getr_d_rvw_ttl?ie=UTF8`, color },
+    color,
   };
 }
 
 export const TC_REVIEWS = [
   amazonReview(
     "R3MZ6T8ZZQBQOK", "Elizabeth Hawkins", "2026-12-02", "White", 5,
-    "Simple setup",
-    "Elizabeth found the trainer very easy to put together.",
+    null,
+    "Very easy to put together.",
   ),
   amazonReview(
     "RSGXGAJXXLBB6", "Karen Webster", "2026-12-01", "White", 5,
-    "Affordable and fun",
-    "Karen liked the price, found assembly easy and had fun using the trainer.",
+    null,
+    "Affordable and easy to put together. It’s also fun to use.",
   ),
   amazonReview(
     "RKRMMYBA8IZKA", "Bob Eidenshink", "2026-11-10", "Cool Black Blue", null,
-    "A thumbs-up",
-    "Bob liked the trainer.",
+    null,
+    "I like the item.",
   ),
   amazonReview(
     "R1ZTP0JMHZXG1W", "Yoojin1028", "2026-11-07", "White", null,
-    "A favorite choice",
-    "Yoojin1028 loved the trainer and gave it two thumbs up.",
+    "Best choice",
+    "I love it 👍🏻👍🏻",
   ),
   amazonReview(
     "R3LOTOG4TE15XR", "Tamika Only", "2026-10-20", "Grey", 5,
-    "Worth every dollar",
-    "Tamika found the trainer easy to assemble and was eager to try it. The first impression was that it would be worth every dollar.",
+    "Great purchase",
+    "Super easy to assemble. I wanted to test it out as soon as I finished, and trust me, it’s going to be worth every dollar spent.",
   ),
   amazonReview(
     "R1R4R43VBZ99MW", "Daconda Fontenot", "2026-10-14", "White", 4,
-    "Sticking with short sessions",
-    "After two seven-minute sessions a day for three days, Daconda felt a difference and kept going despite sore abs. The trainer felt a little flimsy on carpet, and Daconda thought a hard floor might work better.",
+    "Working on a flat stomach",
+    "I’ve had this thing for three days. I’ve been on it twice a day for seven minutes each time. My stomach is so sore, but I’m sticking with it and I feel progress already. It’s a little flimsy on carpet. I think it’d be much better on a solid floor.",
   ),
 ];

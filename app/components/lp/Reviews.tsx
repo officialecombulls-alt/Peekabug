@@ -26,7 +26,7 @@ export type Review = {
 /** External reviews can be displayed even when their star rating is missing. */
 export type DisplayReview = Omit<Review, "rating"> & {
   rating: number | null;
-  source?: { name: string; url: string; color: string };
+  color?: string;
 };
 
 type ReviewNode = {
@@ -314,10 +314,12 @@ export function Reviews({
                 </div>
               </div>
               <div className="rv-main">
-                <div className="rv-head">
-                  {review.rating != null ? <Stars rating={review.rating} /> : null}
-                  {review.title ? <h3>{review.title}</h3> : null}
-                </div>
+                {review.rating != null || review.title ? (
+                  <div className="rv-head">
+                    {review.rating != null ? <Stars rating={review.rating} /> : null}
+                    {review.title ? <h3>{review.title}</h3> : null}
+                  </div>
+                ) : null}
                 <ReviewText text={review.body} />
                 {review.photo?.url ? (
                   <a className="rv-photo" href={review.photo.url} target="_blank" rel="noreferrer">
@@ -331,16 +333,7 @@ export function Reviews({
                   </a>
                 ) : null}
                 <p className="rv-product">
-                  {review.source ? (
-                    <>
-                      {review.source.color} ·{" "}
-                      <a href={review.source.url} target="_blank" rel="noreferrer">
-                        View original on {review.source.name}
-                      </a>
-                    </>
-                  ) : (
-                    <>Product reviewed: <b>{productTitle}</b></>
-                  )}
+                  {review.color ? "Color" : "Product reviewed"}: <b>{review.color ?? productTitle}</b>
                 </p>
                 {review.reply ? (
                   <div className="rv-reply">

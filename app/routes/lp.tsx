@@ -364,7 +364,7 @@ export function meta({ data }: Route.MetaArgs) {
     return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, SCRATCH_FALLBACK_DESCRIPTION);
   }
   if (data.page === "twist-crawler") {
-    // Keep third-party summaries out of the store's product review schema.
+    // Keep third-party reviews out of the store's product review schema.
     return productPageMeta(data.product, [], `/lp/${data.product.handle}`, data.product.description);
   }
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);

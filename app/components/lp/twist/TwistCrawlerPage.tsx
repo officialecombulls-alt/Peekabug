@@ -929,7 +929,6 @@ export function TwistCrawlerPage({
               productTitle={product.title}
               summary={rating}
               eyebrow="Selected Amazon reviews"
-              notice={`We summarized ${reviews.length} Amazon reviews. The average includes only those with a star rating.`}
             />
           </div>
         ) : null}

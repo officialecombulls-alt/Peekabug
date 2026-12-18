@@ -170,8 +170,6 @@
 .lp.tc .tc-reviews .section{background:#fff;padding:96px 0;border-top:1px solid var(--line)}
 .lp.tc .tc-reviews h2{text-align:center}
 .lp.tc .tc-reviews .eyebrow{background:none;color:var(--terra);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px}
-.lp.tc .rv-notice{border:0;padding:0;max-width:52ch;font-size:14px;line-height:1.55}
-.lp.tc .rv-product a{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
 .lp.tc .rv-big{font-family:var(--display);font-weight:800;color:var(--navy)}
 .lp.tc .stars{color:#E2A23B}
 
