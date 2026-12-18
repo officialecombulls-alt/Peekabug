@@ -386,7 +386,8 @@ export async function loader({ context, params }: Route.LoaderArgs) {
       page: "twist-crawler" as const,
       choices: [],
       product: data.product,
-      reviews: TC_REVIEWS,
+      // Sample reviews never reach shoppers: the section stays hidden until real ones replace them.
+      reviews: TC_REVIEWS_ARE_SAMPLES ? [] : TC_REVIEWS,
       saleActive: Date.now() < SALE_END,
     };
   }
@@ -546,7 +547,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             variants: product.variants.nodes,
           }}
           reviews={reviews}
-          rating={TC_RATING ?? reviewSummary(reviews)}
+          rating={TC_REVIEWS_ARE_SAMPLES ? null : (TC_RATING ?? reviewSummary(reviews))}
         />
       </SaleContext.Provider>
     );

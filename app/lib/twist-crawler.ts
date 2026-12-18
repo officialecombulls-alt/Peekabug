@@ -28,7 +28,8 @@ export const TC_SWATCHES: Record<string, string> = {
  * PLACEHOLDER reviews for the preview, written for layout testing around what
  * buyers of this product say (back stiffness, easy setup, learning curve, sturdy
  * build). They are not real customer reviews. While TC_REVIEWS_ARE_SAMPLES is true
- * no review data goes into the SEO structured data.
+ * the page hides the reviews section and the star rating, and no review data goes
+ * into the SEO structured data.
  *
  * Before launch: replace with authentic reviews (or switch to the Review
  * metaobjects in Shopify admin), set TC_RATING to the real figures and the flag to false.

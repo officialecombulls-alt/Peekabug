@@ -86,13 +86,13 @@ const Check = () => (
 
 /* ------------------------------------------------------------ header */
 
-function Header() {
+function Header({ hasReviews }: { hasReviews: boolean }) {
   const totalQuantity = useCart((state) => state.data.totalQuantity);
   const [open, setOpen] = useState(false);
   const links = [
     ["#how", "How it works"],
     ["#benefits", "Benefits"],
-    ["#reviews", "Reviews"],
+    ...(hasReviews ? [["#reviews", "Reviews"]] : []),
     ["#faq", "FAQ"],
   ];
   return (
@@ -809,7 +809,7 @@ export function TwistCrawlerPage({
 
   return (
     <div className="lp tc">
-      <Header />
+      <Header hasReviews={reviews.length > 0} />
       <form id="tc-cart-form" {...form}>
         <input type="hidden" {...register("merchandiseId", { value: variant.id })} />
         <input type="hidden" {...register("quantity", { value: quantity })} />
@@ -827,9 +827,11 @@ export function TwistCrawlerPage({
         <Features />
         <Compare image={colorImage} />
         <Specs />
-        <div className="tc-reviews">
-          <Reviews reviews={reviews} productTitle={product.title} summary={rating} eyebrow="Real routines, real results" notice={reviewsNotice} />
-        </div>
+        {reviews.length ? (
+          <div className="tc-reviews">
+            <Reviews reviews={reviews} productTitle={product.title} summary={rating} eyebrow="Real routines, real results" notice={reviewsNotice} />
+          </div>
+        ) : null}
         <Guarantee />
         <Faq />
         <Final />
