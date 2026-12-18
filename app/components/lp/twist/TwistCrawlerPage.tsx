@@ -341,7 +341,7 @@ function Problem() {
     <section className="tc-section" id="how">
       <div className="tc-wrap tc-split">
         <div className="tc-media">
-          <Pic image={TC_IMAGES.hero} />
+          <Pic image={TC_IMAGES.lifestyle} />
         </div>
         <div>
           <span className="tc-eyebrow">Made for desk days</span>
@@ -365,10 +365,10 @@ function Problem() {
 }
 
 const MOVES = [
-  { name: "Crawl", image: TC_IMAGES.cardio, text: "Glide forward and back against resistance. Gets your heart rate up while your core holds you steady.", muscles: ["Abs", "Shoulders", "Thighs", "Cardio"] },
+  { name: "Crawl", image: TC_IMAGES.crawl, text: "Glide forward and back against resistance. Gets your heart rate up while your core holds you steady.", muscles: ["Abs", "Shoulders", "Thighs", "Cardio"] },
   { name: "Twist", image: TC_IMAGES.twist, text: "Rotate side to side as you glide. Stretches a tight lower back and fires up the obliques.", muscles: ["Obliques", "Lower back", "Spine mobility"] },
-  { name: "Plank glide", image: TC_IMAGES.moves, text: "Hold a plank on the elbow rests and slide the knee pads in and out. A tough, low-impact core burner.", muscles: ["Deep core", "Arms", "Glutes"] },
-  { name: "Leg sculpt", image: TC_IMAGES.pads, text: "Push the dual sliding pads back one leg at a time to shape glutes and hamstrings.", muscles: ["Glutes", "Hamstrings", "Hips"] },
+  { name: "Plank glide", image: TC_IMAGES.plankGlide, text: "Hold a plank on the elbow rests and slide the knee pads in and out. A tough, low-impact core burner.", muscles: ["Deep core", "Arms", "Glutes"] },
+  { name: "Leg sculpt", image: TC_IMAGES.legSculpt, text: "Push the dual sliding pads back one leg at a time to shape glutes and hamstrings.", muscles: ["Glutes", "Hamstrings", "Hips"] },
 ];
 
 function Moves() {
@@ -502,7 +502,7 @@ function Features() {
           </a>
         </div>
         <div className="tc-media">
-          <Pic image={TC_IMAGES.features} />
+          <Pic image={TC_IMAGES.rails} />
         </div>
       </div>
     </section>
@@ -669,7 +669,7 @@ function Final() {
           </p>
         </div>
         <div className="tc-media">
-          <Pic image={TC_IMAGES.recommended} />
+          <Pic image={TC_IMAGES.finalCta} />
         </div>
       </div>
     </section>
