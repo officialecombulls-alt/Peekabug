@@ -93,7 +93,7 @@ function Header({ hasReviews }: { hasReviews: boolean }) {
   const [open, setOpen] = useState(false);
   const links = [
     ["#how", "How it works"],
-    ["#benefits", "Benefits"],
+    ["#compare", "Vs. the gym"],
     ...(hasReviews ? [["#reviews", "Reviews"]] : []),
     ["#faq", "FAQ"],
   ];
@@ -361,72 +361,50 @@ function Stats() {
   );
 }
 
-function Problem() {
-  return (
-    <section className="tc-section" id="how">
-      <div className="tc-wrap tc-split">
-        <div className="tc-media">
-          <Pic image={TC_IMAGES.lifestyle} />
-        </div>
-        <div>
-          <span className="tc-eyebrow">Made for desk days</span>
-          <h2>Eight hours in a chair. Two minutes to feel it.</h2>
-          <p className="tc-lede">
-            Sitting all day leaves your lower back tight and your core switched off. The {NAME} gets you moving again: a
-            controlled crawl that builds strength, and a gentle twist that rotates and loosens your spine.
-          </p>
-          <ul className="tc-ticks">
-            <li><Check />Gentle spinal rotation for a stiff lower back</li>
-            <li><Check />Kneeling position takes pressure off your joints</li>
-            <li><Check />Smooth, controlled movement at your own pace</li>
-          </ul>
-          <a href="#buy" className="tc-btn tc-btn-main tc-inline" onClick={scrollToBuy}>
-            Get the {NAME}
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
+/* -------------------------------------------- 1. the 4-week plan (tabs) */
 
-const MOVES = [
-  { name: "Crawl", image: TC_IMAGES.crawl, text: "Glide forward and back against resistance. Gets your heart rate up while your core holds you steady.", muscles: ["Abs", "Shoulders", "Thighs", "Cardio"] },
-  { name: "Twist", image: TC_IMAGES.twist, text: "Rotate side to side as you glide. Stretches a tight lower back and fires up the obliques.", muscles: ["Obliques", "Lower back", "Spine mobility"] },
-  { name: "Plank glide", image: TC_IMAGES.plankGlide, text: "Hold a plank on the elbow rests and slide the knee pads in and out. A tough, low-impact core burner.", muscles: ["Deep core", "Arms", "Glutes"] },
-  { name: "Leg sculpt", image: TC_IMAGES.legSculpt, text: "Push the dual sliding pads back one leg at a time to shape glutes and hamstrings.", muscles: ["Glutes", "Hamstrings", "Hips"] },
+const WEEKS = [
+  { tab: "Week 1", title: "Learn the moves", image: TC_IMAGES.crawl, text: "Lowest height, 10 minutes a day. Get used to the glide, find your balance and learn the basic crawl and the gentle twist.", focus: ["Balance", "Basic crawl", "Gentle twist"] },
+  { tab: "Week 2", title: "Wake up your core", image: TC_IMAGES.twist, text: "Add a second round and slow every rep down. Longer twists loosen a desk-stiff lower back while your obliques start doing the work.", focus: ["Obliques", "Lower back", "Slow control"] },
+  { tab: "Week 3", title: "Build strength", image: TC_IMAGES.plankGlide, text: "Bring in the plank glide. Hold steady on your elbows and slide the knee pads in and out for a deep, low-impact core burn.", focus: ["Deep core", "Shoulders", "Arms"] },
+  { tab: "Week 4", title: "Your full routine", image: TC_IMAGES.legSculpt, text: "Put it all together: crawl, twist, plank glide and leg sculpt in one 15-minute session. Raise the height when it feels easy.", focus: ["Full body", "Glutes", "Endurance"] },
 ];
 
-function Moves() {
+function Plan() {
   const [active, setActive] = useState(0);
-  const move = MOVES[active];
+  const week = WEEKS[active];
   return (
-    <section className="tc-section tc-tint">
+    <section className="tc-section tc-tint" id="how">
       <div className="tc-wrap">
         <div className="tc-head">
-          <span className="tc-eyebrow">One machine, a full routine</span>
-          <h2>Four moves. Every muscle.</h2>
-          <p className="tc-lede">Tap a move to see what it works.</p>
+          <span className="tc-eyebrow">Your first month</span>
+          <h2>The 4-week plan to a stronger core.</h2>
+          <p className="tc-lede">A simple week-by-week path from your first glide to a full-body routine. The follow-along guide comes with your order.</p>
         </div>
-        <div className="tc-tabs" role="tablist" aria-label="Moves">
-          {MOVES.map((item, index) => (
-            <button type="button" role="tab" key={item.name} aria-selected={index === active} className={index === active ? "on" : ""} onClick={() => setActive(index)}>
-              {item.name}
+        <div className="tc-tabs" role="tablist" aria-label="Weeks">
+          {WEEKS.map((item, index) => (
+            <button type="button" role="tab" key={item.tab} aria-selected={index === active} className={index === active ? "on" : ""} onClick={() => setActive(index)}>
+              {item.tab}
             </button>
           ))}
         </div>
         <div className="tc-move" role="tabpanel">
           <div className="tc-media">
-            <Pic key={move.name} image={move.image} />
+            <Pic key={week.tab} image={week.image} />
           </div>
           <div>
-            <h3>{move.name}</h3>
-            <p className="tc-lede">{move.text}</p>
-            <p className="tc-muscles-label">Muscles worked</p>
+            <span className="tc-week">{week.tab}</span>
+            <h3>{week.title}</h3>
+            <p className="tc-lede">{week.text}</p>
+            <p className="tc-muscles-label">Focus</p>
             <ul className="tc-chips">
-              {move.muscles.map((muscle) => (
-                <li key={muscle}>{muscle}</li>
+              {week.focus.map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
+            <a href="#buy" className="tc-btn tc-btn-main tc-inline" onClick={scrollToBuy}>
+              Start week 1
+            </a>
           </div>
         </div>
       </div>
@@ -434,68 +412,24 @@ function Moves() {
   );
 }
 
-const ICONS: Record<string, React.ReactNode> = {
-  back: <path d="M12 3v18M8 6c2 1 6 1 8 0M7 10c3 1.4 7 1.4 10 0M8 14c2 1 6 1 8 0M9 18c1.6.8 4.4.8 6 0" />,
-  fire: <path d="M12 21c4 0 7-2.8 7-6.8 0-3.6-2.6-5.6-3.6-8.7-.4 2-1.6 3.4-3 4.1.2-2.9-1-5.6-3.4-7.1.3 3.3-1.6 5.3-2.9 7C5.4 11.4 5 12.8 5 14.2 5 18.2 8 21 12 21Z" />,
-  knee: <path d="M7 3v7a5 5 0 0 0 5 5h0v6M17 3v6M12 15h5" />,
-  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
-  home: <path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5" />,
-  box: <path d="M4 8l8-4 8 4v8l-8 4-8-4V8ZM4 8l8 4 8-4M12 12v8" />,
-};
+/* ------------------------------------------ 2. your whole routine */
 
-const BENEFITS = [
-  ["back", "Loosens a tight back", "The twist rotates your spine through its natural range, easing everyday stiffness from sitting."],
-  ["fire", "Cardio and strength in one", "Gliding against resistance raises your heart rate while it tones abs, arms and legs."],
-  ["knee", "Kind to your joints", "No jumping, no pounding. Padded rests carry your weight while you work."],
-  ["clock", "10-20 minutes a day", "A short session fits before work, at lunch or in front of the TV."],
-  ["home", "Your gym, at home", "No commute, no membership, no waiting for equipment."],
-  ["box", "Stores in seconds", "The quick-detach frame comes apart and slides under a bed or into a closet."],
+const ROUTINE = [
+  ["Warm up with the twist", "Two minutes of slow side-to-side twists to loosen your spine and get your core switched on."],
+  ["Crawl and plank glide", "Ten minutes of gliding against the resistance bands. Your abs, shoulders and legs do the work; your knees rest on padded supports."],
+  ["Leg sculpt and cool down", "Push the sliding pads back one leg at a time, then finish with a long, easy twist to stretch it all out."],
 ];
 
-function Benefits() {
-  return (
-    <section className="tc-section" id="benefits">
-      <div className="tc-wrap">
-        <div className="tc-head">
-          <span className="tc-eyebrow">Why the {NAME}</span>
-          <h2>Core, back and cardio. One machine.</h2>
-          <p className="tc-lede">Crawling is one of the most complete moves your body can make. This makes it easy, safe and fun.</p>
-        </div>
-        <div className="tc-cards">
-          {BENEFITS.map(([icon, title, text]) => (
-            <div className="tc-card" key={title}>
-              <span className="tc-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {ICONS[icon]}
-                </svg>
-              </span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const STEPS = [
-  ["Kneel and grip", "Rest your knees and elbows on the padded supports and hold the textured handles."],
-  ["Glide", "Slide forward and back on the 42 cm rails. Elastic resistance works you both ways."],
-  ["Twist", "Rotate side to side to stretch your spine and work your obliques. Repeat."],
-];
-
-function Steps() {
+function Routine() {
   return (
     <section className="tc-section">
       <div className="tc-wrap">
         <div className="tc-head">
           <span className="tc-eyebrow">How it works</span>
-          <h2>Three steps. Ten minutes.</h2>
-          <p className="tc-lede">A follow-along workout guide comes with every order.</p>
+          <h2>Your whole routine, in 15 minutes.</h2>
         </div>
         <ol className="tc-steps">
-          {STEPS.map(([title, text], index) => (
+          {ROUTINE.map(([title, text], index) => (
             <li key={title}>
               <span className="tc-num">0{index + 1}</span>
               <h3>{title}</h3>
@@ -508,31 +442,183 @@ function Steps() {
   );
 }
 
-function Features() {
+/* ------------------------------------------ 3. no more starting over */
+
+function NoStartingOver() {
+  const rows = [
+    ["Always ready", "It sits in the corner of the room, so there's no gym bag and no excuse."],
+    ["Guided every time", "The follow-along guide tells you exactly what to do, day by day."],
+    ["Short enough to keep", "10-15 minutes fits before work, at lunch or while dinner cooks."],
+  ];
   return (
     <section className="tc-section">
-      <div className="tc-wrap tc-split tc-rev">
-        <div>
-          <span className="tc-eyebrow">Built to move better</span>
-          <h2>Glide. Twist. Stay in control.</h2>
-          <ul className="tc-feats">
-            <li><b>42 cm sliding rails</b> for a full, smooth range of motion</li>
-            <li><b>Dual-direction resistance</b> works you pushing out and pulling back</li>
-            <li><b>Thick cushioned pads</b> for knees and elbows</li>
-            <li><b>3 height levels</b> to match your body and fitness</li>
-            <li><b>Anti-slip handles and base</b>, plus a built-in phone holder</li>
-          </ul>
-          <a href="#buy" className="tc-btn tc-btn-main tc-inline" onClick={scrollToBuy}>
-            Choose your colour
-          </a>
-        </div>
+      <div className="tc-wrap tc-split">
         <div className="tc-media">
-          <Pic image={TC_IMAGES.rails} />
+          <Pic image={TC_IMAGES.lifestyle} />
+        </div>
+        <div>
+          <span className="tc-eyebrow">Made to stick</span>
+          <h2>No more starting over.</h2>
+          <p className="tc-lede">Most home workouts stop because they're a hassle. The {NAME} takes the hassle out, so day 30 feels as easy as day one.</p>
+          <ul className="tc-rows">
+            {rows.map(([title, text]) => (
+              <li key={title}>
+                <Check />
+                <div>
+                  <b>{title}</b>
+                  <span>{text}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
   );
 }
+
+/* ------------------------------------------ 4. a change you can feel */
+
+const FEEL: Array<[string, string, React.ReactNode]> = [
+  ["Looser", "lower back after long days of sitting", <path key="i" d="M12 3v18M8 6c2 1 6 1 8 0M7 10c3 1.4 7 1.4 10 0M8 14c2 1 6 1 8 0M9 18c1.6.8 4.4.8 6 0" />],
+  ["Stronger", "core that holds you up all day", <path key="i" d="M4 12h3M17 12h3M7 8v8M17 8v8M7 12h10" />],
+  ["Taller", "posture from a core that's doing its job", <path key="i" d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" />],
+  ["Livelier", "energy from moving every single day", <path key="i" d="M13 3 5 13h6l-1 8 8-10h-6l1-8Z" />],
+];
+
+function Feel() {
+  return (
+    <section className="tc-section tc-tint">
+      <div className="tc-wrap">
+        <div className="tc-head">
+          <span className="tc-eyebrow">Ten minutes a day</span>
+          <h2>A little time for you. A change you can feel.</h2>
+          <p className="tc-lede">What a few weeks of short, steady sessions can do.</p>
+        </div>
+        <div className="tc-feel">
+          {FEEL.map(([word, text, icon]) => (
+            <div key={word}>
+              <span className="tc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {icon}
+                </svg>
+              </span>
+              <b>{word}</b>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+        <p className="tc-disclaimer">Everyone is different. How you feel depends on how often you train, your starting point and your health.</p>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------ 5. built to last */
+
+function BuiltToLast() {
+  // From the supplier's listing. TODO: confirm with the supplier.
+  const rows = [
+    ["Alloy steel frame", "Holds up to 220 lb (100 kg) without a wobble."],
+    ["Smooth, quiet glide", "Pads run on 42 cm rails, so you can train while others sleep."],
+    ["Anti-slip grips and base", "Textured handles and a non-slip mat keep you steady."],
+    ["Dual elastic resistance", "Bands on both sides work you pushing out and pulling back."],
+    ["Quick-detach design", "No tools to set up; comes apart to store under a bed."],
+  ];
+  return (
+    <section className="tc-section">
+      <div className="tc-wrap tc-split tc-rev">
+        <div>
+          <span className="tc-eyebrow">Built to last</span>
+          <h2>Made for every day, for years.</h2>
+          <ul className="tc-rows">
+            {rows.map(([title, text]) => (
+              <li key={title}>
+                <Check />
+                <div>
+                  <b>{title}</b>
+                  <span>{text}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="tc-badge-line">
+            <span className="tc-seal-sm">{RETURN_DAYS}</span>
+            <p>
+              <b>{RETURN_DAYS}-day money-back promise.</b> Not right for you? Send it back for a full refund.
+            </p>
+          </div>
+        </div>
+        <div className="tc-media">
+          <Pic image={TC_IMAGES.supports} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------ 7. what the research says */
+
+const RESEARCH = [
+  {
+    image: TC_IMAGES.crawl,
+    q: "How much should I move?",
+    a: "Strength work on 2 or more days a week, and less time sitting.",
+    text: "The World Health Organization advises adults to do muscle-strengthening activity for all major muscle groups at least twice a week, and to cut down sitting time: any movement in its place has health benefits.",
+    cite: "Bull FC et al. WHO 2020 guidelines on physical activity and sedentary behaviour. Br J Sports Med 2020;54:1451-1462.",
+    href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/",
+    source: "World Health Organization",
+  },
+  {
+    image: TC_IMAGES.twist,
+    q: "Can exercise help a sore lower back?",
+    a: "For long-term lower back pain, exercise probably reduces pain.",
+    text: "A Cochrane review of exercise therapy trials found that exercise probably reduces pain for adults with chronic lower back pain compared with no treatment, with a smaller effect on day-to-day function.",
+    cite: "Hayden JA et al. Exercise therapy for chronic low back pain. Cochrane Database Syst Rev 2021;9:CD009790.",
+    href: "https://www.cochrane.org/CD009790/BACK_exercise-for-chronic-low-back-pain",
+    source: "Cochrane review",
+  },
+];
+
+function Research() {
+  return (
+    <section className="tc-section tc-tint">
+      <div className="tc-wrap">
+        <div className="tc-head">
+          <span className="tc-eyebrow">Backed by science</span>
+          <h2>What the research says.</h2>
+          <p className="tc-lede">Why a few minutes of daily strength work is worth it.</p>
+        </div>
+        <div className="tc-research">
+          {RESEARCH.map((item) => (
+            <article key={item.q}>
+              <div className="tc-media">
+                <Pic image={item.image} sizes="(max-width: 960px) 100vw, 560px" />
+              </div>
+              <div className="tc-research-txt">
+                <span className="tc-source">{item.source}</span>
+                <h3>{item.q}</h3>
+                <p className="tc-research-a">{item.a}</p>
+                <p>{item.text}</p>
+                <p className="tc-cite">{item.cite}</p>
+                <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  Read the research →
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="tc-disclaimer">
+          This research is about exercise in general, not a clinical trial of the {NAME}. Results depend on the type of
+          exercise, how hard and how often you train. It isn&apos;t medical advice: if you have an injury or ongoing pain,
+          talk to your doctor first.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------ 6. vs the gym */
 
 const COMPARE: Array<[string, string, string]> = [
   ["Cost", "One-time price", "Monthly membership"],
@@ -549,7 +635,7 @@ function Compare() {
       <div className="tc-wrap">
         <div className="tc-head">
           <span className="tc-eyebrow">{NAME} vs. the gym</span>
-          <h2>Skip the commute. Keep the workout.</h2>
+          <h2>A full core workout, without the gym membership.</h2>
           <p className="tc-lede">Everything you need for a core and back routine, in the corner of your living room.</p>
         </div>
         <div className="tc-table-wrap">
@@ -573,6 +659,17 @@ function Compare() {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="tc-trust">
+          <span><b>{RETURN_DAYS}-day</b> money-back promise</span>
+          <span><b>{SHIPPING.freeShipping ? "Free" : "Fast"}</b> US shipping</span>
+          <span><b>220 lb</b> weight capacity</span>
+          <span><b>No</b> subscription</span>
+        </div>
+        <div className="tc-center">
+          <a href="#buy" className="tc-btn tc-btn-main tc-inline" onClick={scrollToBuy}>
+            Get my {NAME}
+          </a>
         </div>
       </div>
     </section>
@@ -614,33 +711,18 @@ function Specs() {
   );
 }
 
-function Guarantee() {
-  return (
-    <section className="tc-section">
-      <div className="tc-wrap">
-        <div className="tc-guarantee">
-          <div className="tc-seal" aria-hidden="true">
-            <b>{RETURN_DAYS}</b>
-            <span>days</span>
-          </div>
-          <div>
-            <h2>Try it for {RETURN_DAYS} days.</h2>
-            <p className="tc-lede">Work out with the {NAME} for {RETURN_DAYS} days. If it isn&apos;t right for you, contact us and we&apos;ll give you a full refund.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const FAQ: Array<[string, React.ReactNode]> = [
-  ["Is it good for lower back pain?", "Many people use it to ease everyday stiffness from sitting. The twist gently rotates your spine and the crawl strengthens the muscles that support it. It isn't a medical device: if you have an injury or chronic pain, check with your doctor first and start slowly."],
-  ["I'm a beginner. Can I use it?", "Yes. Start on the lowest height with short, slow sessions. The follow-along workout guide walks you through it, and most people find their rhythm within a few workouts."],
-  ["How does the resistance work?", "An elastic band inside each side resists the sliding pads, both when you push out and when you pull back."],
-  ["Does it need assembly?", "Only a basic setup with no tools. It clicks together and comes apart again to store."],
-  ["What is the weight limit?", "220 lb (100 kg)."],
-  ["How much space do I need?", "About 59 × 17 in (150 × 44 cm) of floor while you work out."],
-  ["Is it noisy?", "No. The pads glide quietly on the rails, so you can work out while others sleep."],
+  ["I'm a complete beginner. Is it for me?", "Yes. Start on the lowest height with short, slow sessions and follow week 1 of the guide. Most people find their rhythm within a few workouts."],
+  ["Will I actually stick with it?", "It's set up and waiting in the corner of the room, sessions take 10-15 minutes, and the guide tells you what to do each day. That's what makes it easy to keep going."],
+  ["When will I feel a difference?", "Some people feel a looser lower back after their first few sessions. Core strength builds over the weeks with regular use. Everyone is different."],
+  ["Is it good for lower back pain?", "Many people use it to ease everyday stiffness from sitting. It isn't a medical device: if you have an injury or chronic pain, check with your doctor first and start slowly."],
+  ["Will it help me lose weight?", "Gliding against resistance raises your heart rate and builds muscle, which helps alongside a healthy diet. On its own it isn't a weight-loss promise."],
+  ["How sturdy is it?", "An alloy steel frame with ABS parts holds up to 220 lb (100 kg), with anti-slip grips and base."],
+  ["How much space do I need?", "About 59 × 17 in (150 × 44 cm) of floor while you work out. It comes apart to store."],
+  ["How do I get the workout guide?", "The follow-along guide comes with your order confirmation, so you can start the day it arrives."],
+  ["How is it different from a gym?", "No membership, no commute and no opening hours. You pay once and train at home whenever you like."],
+  ["Are there any extra costs?", "No subscription and nothing else to buy."],
+  ["Does it need assembly?", "Only a basic setup with no tools. It clicks together and comes apart again."],
 ];
 
 function Faq() {
@@ -655,7 +737,7 @@ function Faq() {
       <div className="tc-wrap tc-faq-wrap">
         <div className="tc-head">
           <span className="tc-eyebrow">FAQ</span>
-          <h2>Good questions.</h2>
+          <h2>Frequently asked questions.</h2>
         </div>
         <div className="tc-faq">
           {items.map(([q, a], index) => (
@@ -834,19 +916,19 @@ export function TwistCrawlerPage({
           <BuyBox product={product} rating={rating} state={state} />
         </section>
         <Stats />
-        <Moves />
-        <Steps />
-        <Problem />
-        <Benefits />
-        <Features />
+        <Plan />
+        <Routine />
+        <NoStartingOver />
+        <Feel />
+        <BuiltToLast />
         <Compare />
+        <Research />
         <Specs />
         {reviews.length ? (
           <div className="tc-reviews">
-            <Reviews reviews={reviews} productTitle={product.title} summary={rating} eyebrow="Real routines, real results" notice={reviewsNotice} />
+            <Reviews reviews={reviews} productTitle={product.title} summary={rating} eyebrow="Customer reviews" notice={reviewsNotice} />
           </div>
         ) : null}
-        <Guarantee />
         <Faq />
         <Final />
       </main>
