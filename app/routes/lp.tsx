@@ -26,6 +26,8 @@ import {
   SCRATCH_HERO,
   ScratchStickyBar,
 } from "~/components/lp/ScratchBoardSections";
+import { TwistCrawlerPage } from "~/components/lp/twist/TwistCrawlerPage";
+import twistCrawlerStylesHref from "~/styles/twist-crawler.css?url";
 import {
   Benefits,
   Compare,
@@ -52,6 +54,8 @@ import {
   SCRATCH_BUNDLE_TIERS,
   SCRATCH_CHOICES,
   SCRATCH_RATING,
+  TC_RATING,
+  TWIST_CRAWLER_HANDLE,
 } from "~/lib/lp-config";
 import {
   LP_BOX_IMAGE,
@@ -72,6 +76,7 @@ import {
 } from "~/lib/scratch-board-images";
 import { SCRATCH_BOARD_REVIEWS, SCRATCH_REVIEWS_ARE_SAMPLES } from "~/lib/scratch-board-reviews";
 import { productPageMeta } from "~/lib/seo";
+import { TC_REVIEWS, TC_REVIEWS_ARE_SAMPLES } from "~/lib/twist-crawler";
 import { storefrontClientContext } from "~/lib/storefront";
 import type { loader as rootLoader } from "~/root";
 
@@ -83,7 +88,7 @@ import type { Route } from "./+types/lp";
  * a single file and as a list, so either metafield type works in admin.
  */
 const LP_PRODUCT_QUERY = gql(`
-  query SnakeCamProduct($handle: String!) {
+  query SnakeCamProduct($handle: String!, $imageCount: Int!) {
     product(handle: $handle) {
       id
       handle
@@ -94,7 +99,11 @@ const LP_PRODUCT_QUERY = gql(`
         title
         description
       }
-      images(first: 10) {
+      options {
+        name
+        optionValues { name }
+      }
+      images(first: $imageCount) {
         nodes {
           url
           altText
@@ -227,6 +236,7 @@ const LP_PRODUCT_QUERY = gql(`
           id
           title
           sku
+          selectedOptions { name value }
           availableForSale
           price {
             amount
@@ -342,12 +352,21 @@ const FALLBACK_DESCRIPTION =
 const SCRATCH_FALLBACK_DESCRIPTION =
   "A solid wood dog nail scratch board with a hidden pull-out treat box. Your dog scratches the sandpaper top to reach the treats and files their own nails. No clippers, no stress.";
 
+/** The Twist Crawler's own stylesheet; every rule is scoped to `.tc`, so other pages ignore it. */
+export function links() {
+  return [{ rel: "stylesheet", href: twistCrawlerStylesHref }];
+}
+
 export function meta({ data }: Route.MetaArgs) {
   if (!data?.product) return [{ title: "PekkaBug" }];
   if (data.page === "scratch-board") {
     // Placeholder reviews never go into search results' structured data.
     const seoReviews = SCRATCH_REVIEWS_ARE_SAMPLES ? [] : data.reviews;
     return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, SCRATCH_FALLBACK_DESCRIPTION);
+  }
+  if (data.page === "twist-crawler") {
+    const seoReviews = TC_REVIEWS_ARE_SAMPLES ? [] : data.reviews;
+    return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, data.product.description);
   }
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
 }
@@ -357,10 +376,21 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   if (!handle) throw new Response("Not Found", { status: 404 });
 
   const { data, errors } = await context.get(storefrontClientContext).graphql(LP_PRODUCT_QUERY, {
-    variables: { handle },
+    variables: { handle, imageCount: handle === TWIST_CRAWLER_HANDLE ? 50 : 10 },
   });
   if (errors?.length) console.error(`Product page query failed: ${errors.map((e) => e.message).join("\n")}`);
   if (!data?.product) throw new Response("Not Found", { status: 404 });
+  if (handle === TWIST_CRAWLER_HANDLE) {
+    if (!data.product.variants.nodes.length) throw new Response("Not Found", { status: 404 });
+    return {
+      page: "twist-crawler" as const,
+      choices: [],
+      product: data.product,
+      // Sample reviews never reach shoppers: the section stays hidden until real ones replace them.
+      reviews: TC_REVIEWS_ARE_SAMPLES ? [] : TC_REVIEWS,
+      saleActive: Date.now() < SALE_END,
+    };
+  }
 
   // The scratch board has its own page and, for now, its own static reviews.
   const page: "pekkabug" | "scratch-board" = handle === SCRATCH_BOARD_HANDLE ? "scratch-board" : "pekkabug";
@@ -445,10 +475,11 @@ function scrollToBundles(event?: React.MouseEvent) {
 export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const { page, product, reviews, saleActive, choices } = loaderData;
   const isScratch = page === "scratch-board";
+  const isTwist = page === "twist-crawler";
   const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
   // The microSD add-on belongs to the PekkaBug only.
   const rootAddon = useRouteLoaderData<typeof rootLoader>("root")?.addon ?? null;
-  const addon = isScratch ? null : rootAddon;
+  const addon = isScratch || isTwist ? null : rootAddon;
 
   // Scratch board page: the product picked in "Choose your board" drives the gallery, headline and cart.
   const [chosen, setChosen] = useState(product.handle);
@@ -477,7 +508,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
 
   const offers = useMemo(() => (variant ? bundleOffers(tiers, variant) : []), [tiers, variant?.id, variant?.price.amount, variant?.compareAtPrice?.amount]);
   // No bundle savings on the scratch board page: a compare-at saving isn't a bundle saving.
-  const maxSave = isScratch ? null : maxSavePercent(offers);
+  const maxSave = isScratch || isTwist ? null : maxSavePercent(offers);
   const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
   const [addonChecked, setAddonChecked] = useState(false);
   const selected = offers.find((offer) => offer.quantity === quantity) ?? offers[0];
@@ -500,6 +531,27 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const videos = fieldVideos(product.videos);
   /** One rating for the hero line and the reviews summary, so they always match. */
   const rating = isScratch ? (SCRATCH_RATING ?? reviewSummary(reviews)) : (HERO_RATING ?? reviewSummary(reviews));
+
+  if (isTwist) {
+    return (
+      <SaleContext.Provider value={saleActive}>
+        <ProductViewedTracker product={product} />
+        <TwistCrawlerPage
+          product={{
+            id: product.id,
+            handle: product.handle,
+            title: product.title,
+            description: product.description,
+            options: product.options,
+            images: product.images.nodes,
+            variants: product.variants.nodes,
+          }}
+          reviews={reviews}
+          rating={TC_REVIEWS_ARE_SAMPLES ? null : (TC_RATING ?? reviewSummary(reviews))}
+        />
+      </SaleContext.Provider>
+    );
+  }
 
   if (isScratch) {
     const productImage = cutout ?? product.images.nodes[0] ?? null;
