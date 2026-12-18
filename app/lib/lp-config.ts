@@ -164,13 +164,6 @@ export const TWIST_CRAWLER_HANDLE = "twist-crawler";
 /** One trainer per order, no bundle discount. */
 export const TC_BUNDLE_TIERS: BundleTier[] = [{ quantity: 1, title: "1 Twist Crawler", subtitle: "", discountPercent: 0 }];
 
-/**
- * Fixed star rating for the Twist Crawler's hero line and reviews summary.
- * TEST VALUE for the preview: replace with the real average and count (or null to
- * calculate from the reviews on the page) before this goes to the main branch.
- */
-export const TC_RATING: { average: number; count: number } | null = { average: 4.8, count: 1271 };
-
 /** Bundle tiers for a product handle (cart nudges use the line's product). */
 export function bundleTiersFor(handle: string | null | undefined): BundleTier[] {
   if (handle === TWIST_CRAWLER_HANDLE) return TC_BUNDLE_TIERS;

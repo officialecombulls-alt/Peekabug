@@ -12,7 +12,7 @@ import { TC_IMAGES, TC_SWATCHES } from "~/lib/twist-crawler";
 
 import type { LpImage } from "../LpArt";
 import { Logo } from "../Logo";
-import { type Review, type ReviewSummary, Reviews, Stars } from "../Reviews";
+import { type DisplayReview, type ReviewSummary, Reviews, Stars } from "../Reviews";
 
 /**
  * The Twist Crawler page (/lp/twist-crawler). Layout and theme follow the
@@ -237,7 +237,7 @@ function BuyBox({ product, rating, state }: { product: TcProduct; rating: Review
         <a className="tc-rating" href="#reviews">
           <Stars rating={rating.average} />
           <span>
-            <b>{rating.average.toFixed(1)}</b> · {rating.count.toLocaleString("en-US")} reviews
+            <b>{rating.average.toFixed(1)}/5</b> · {rating.count} selected Amazon ratings
           </span>
         </a>
       ) : null}
@@ -833,12 +833,10 @@ export function TwistCrawlerPage({
   product,
   reviews,
   rating,
-  reviewsNotice,
 }: {
   product: TcProduct;
-  reviews: Review[];
+  reviews: DisplayReview[];
   rating: ReviewSummary | null;
-  reviewsNotice?: string;
 }) {
   const [params, setParams] = useSearchParams();
   const variant = product.variants.find((item) => colorOf(item) === params.get("Color"))
@@ -926,7 +924,13 @@ export function TwistCrawlerPage({
         <Specs />
         {reviews.length ? (
           <div className="tc-reviews">
-            <Reviews reviews={reviews} productTitle={product.title} summary={rating} eyebrow="Customer reviews" notice={reviewsNotice} />
+            <Reviews
+              reviews={reviews}
+              productTitle={product.title}
+              summary={rating}
+              eyebrow="Selected Amazon reviews"
+              notice={`We summarized ${reviews.length} Amazon reviews. The average includes only those with a star rating.`}
+            />
           </div>
         ) : null}
         <Faq />

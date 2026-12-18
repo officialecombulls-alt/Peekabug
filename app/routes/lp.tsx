@@ -54,7 +54,6 @@ import {
   SCRATCH_BUNDLE_TIERS,
   SCRATCH_CHOICES,
   SCRATCH_RATING,
-  TC_RATING,
   TWIST_CRAWLER_HANDLE,
 } from "~/lib/lp-config";
 import {
@@ -76,7 +75,7 @@ import {
 } from "~/lib/scratch-board-images";
 import { SCRATCH_BOARD_REVIEWS, SCRATCH_REVIEWS_ARE_SAMPLES } from "~/lib/scratch-board-reviews";
 import { productPageMeta } from "~/lib/seo";
-import { TC_REVIEWS, TC_REVIEWS_ARE_SAMPLES } from "~/lib/twist-crawler";
+import { TC_REVIEWS } from "~/lib/twist-crawler";
 import { storefrontClientContext } from "~/lib/storefront";
 import type { loader as rootLoader } from "~/root";
 
@@ -365,8 +364,8 @@ export function meta({ data }: Route.MetaArgs) {
     return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, SCRATCH_FALLBACK_DESCRIPTION);
   }
   if (data.page === "twist-crawler") {
-    const seoReviews = TC_REVIEWS_ARE_SAMPLES ? [] : data.reviews;
-    return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, data.product.description);
+    // Keep third-party summaries out of the store's product review schema.
+    return productPageMeta(data.product, [], `/lp/${data.product.handle}`, data.product.description);
   }
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
 }
@@ -386,8 +385,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
       page: "twist-crawler" as const,
       choices: [],
       product: data.product,
-      // Sample reviews never reach shoppers: the section stays hidden until real ones replace them.
-      reviews: TC_REVIEWS_ARE_SAMPLES ? [] : TC_REVIEWS,
+      reviews: TC_REVIEWS,
       saleActive: Date.now() < SALE_END,
     };
   }
@@ -547,7 +545,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             variants: product.variants.nodes,
           }}
           reviews={reviews}
-          rating={TC_REVIEWS_ARE_SAMPLES ? null : (TC_RATING ?? reviewSummary(reviews))}
+          rating={reviewSummary(reviews)}
         />
       </SaleContext.Provider>
     );
