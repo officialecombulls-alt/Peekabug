@@ -213,14 +213,6 @@
 .tc-sticky-txt span{font-size:13.5px;color:var(--muted)}
 .tc-sticky .tc-btn{width:auto;height:50px}
 
-/* test-mode note */
-dialog.tc-test{width:min(420px,calc(100% - 32px));border:0;border-radius:20px;padding:28px;font:400 15.5px/1.55 'Manrope',system-ui,sans-serif;color:#191B1F}
-dialog.tc-test::backdrop{background:rgba(17,24,39,.55)}
-.tc-test-tag{display:inline-block;padding:5px 10px;border-radius:8px;background:#D9592F;color:#fff;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.tc-test p{margin:14px 0 0}
-.tc-test-small{font-size:13.5px;color:#62666E}
-.tc-test .tc-btn{width:100%;margin-top:20px}
-
 @media (max-width:1000px){
   .tc-nav{display:none}
   .tc-nav.open{display:flex;flex-direction:column;gap:0;position:absolute;top:70px;left:0;right:0;background:var(--ivory);border-bottom:1px solid var(--line);padding:6px 22px 14px}
@@ -249,7 +241,9 @@ dialog.tc-test::backdrop{background:rgba(17,24,39,.55)}
   .tc-table{font-size:14px}
   .tc-table th,.tc-table td{padding:14px 8px}
   .tc-inline{width:100%}
-  .tc-sticky-txt span{display:none}
+  .tc-sticky .tc-wrap{gap:8px}
+  .tc-sticky-txt b,.tc-sticky-txt span{font-size:12px}
+  .tc-sticky .tc-btn{padding-inline:14px;font-size:13px}
 }
 .lp.tc .tc-btn-main,.lp.tc .tc-btn-dark{color:#fff}
 .tc-gallery,.tc-buy,.tc-split>*,.tc-move>*{min-width:0}

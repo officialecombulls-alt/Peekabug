@@ -158,8 +158,6 @@ export const SCRATCH_RATING: { average: number; count: number } | null = { avera
 
 /**
  * Handle of the Twist Crawler product in Shopify. /lp/twist-crawler shows its own page.
- * While the store has no product with this handle the page shows a preview with the
- * buy button off (see lib/twist-crawler.ts).
  */
 export const TWIST_CRAWLER_HANDLE = "twist-crawler";
 

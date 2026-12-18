@@ -76,7 +76,7 @@ import {
 } from "~/lib/scratch-board-images";
 import { SCRATCH_BOARD_REVIEWS, SCRATCH_REVIEWS_ARE_SAMPLES } from "~/lib/scratch-board-reviews";
 import { productPageMeta } from "~/lib/seo";
-import { TC_PREVIEW_PRODUCT, TC_REVIEWS, TC_REVIEWS_ARE_SAMPLES } from "~/lib/twist-crawler";
+import { TC_REVIEWS, TC_REVIEWS_ARE_SAMPLES } from "~/lib/twist-crawler";
 import { storefrontClientContext } from "~/lib/storefront";
 import type { loader as rootLoader } from "~/root";
 
@@ -88,7 +88,7 @@ import type { Route } from "./+types/lp";
  * a single file and as a list, so either metafield type works in admin.
  */
 const LP_PRODUCT_QUERY = gql(`
-  query SnakeCamProduct($handle: String!) {
+  query SnakeCamProduct($handle: String!, $imageCount: Int!) {
     product(handle: $handle) {
       id
       handle
@@ -99,7 +99,11 @@ const LP_PRODUCT_QUERY = gql(`
         title
         description
       }
-      images(first: 10) {
+      options {
+        name
+        optionValues { name }
+      }
+      images(first: $imageCount) {
         nodes {
           url
           altText
@@ -232,6 +236,7 @@ const LP_PRODUCT_QUERY = gql(`
           id
           title
           sku
+          selectedOptions { name value }
           availableForSale
           price {
             amount
@@ -361,9 +366,7 @@ export function meta({ data }: Route.MetaArgs) {
   }
   if (data.page === "twist-crawler") {
     const seoReviews = TC_REVIEWS_ARE_SAMPLES ? [] : data.reviews;
-    const meta = productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, TC_PREVIEW_PRODUCT.description);
-    // The preview product isn't in Shopify yet: keep it out of search.
-    return data.preview ? [...meta, { name: "robots", content: "noindex" }] : meta;
+    return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, data.product.description);
   }
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
 }
@@ -373,20 +376,20 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   if (!handle) throw new Response("Not Found", { status: 404 });
 
   const { data, errors } = await context.get(storefrontClientContext).graphql(LP_PRODUCT_QUERY, {
-    variables: { handle },
+    variables: { handle, imageCount: handle === TWIST_CRAWLER_HANDLE ? 50 : 10 },
   });
   if (errors?.length) console.error(`Product page query failed: ${errors.map((e) => e.message).join("\n")}`);
+  if (!data?.product) throw new Response("Not Found", { status: 404 });
   if (handle === TWIST_CRAWLER_HANDLE) {
+    if (!data.product.variants.nodes.length) throw new Response("Not Found", { status: 404 });
     return {
       page: "twist-crawler" as const,
-      preview: !data?.product,
       choices: [],
-      product: data?.product ?? (twistCrawlerPreviewProduct() as NonNullable<NonNullable<typeof data>["product"]>),
+      product: data.product,
       reviews: TC_REVIEWS,
       saleActive: Date.now() < SALE_END,
     };
   }
-  if (!data?.product) throw new Response("Not Found", { status: 404 });
 
   // The scratch board has its own page and, for now, its own static reviews.
   const page: "pekkabug" | "scratch-board" = handle === SCRATCH_BOARD_HANDLE ? "scratch-board" : "pekkabug";
@@ -425,7 +428,6 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 
   return {
     page,
-    preview: false,
     choices,
     product,
     reviews: page === "scratch-board" ? SCRATCH_BOARD_REVIEWS : parseReviews(data.reviews?.nodes ?? []),
@@ -434,42 +436,6 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 }
 
 type LpProduct = Route.ComponentProps["loaderData"]["product"];
-
-/** Stand-in for the Twist Crawler while the store has no product with its handle: buttons run in test mode. */
-function twistCrawlerPreviewProduct() {
-  const money = (amount: string) => ({ amount, currencyCode: "USD" as const });
-  const images = TC_PREVIEW_PRODUCT.images.flatMap((image) =>
-    image ? [{ url: image.url, altText: image.altText ?? null, width: image.width ?? null, height: image.height ?? null }] : [],
-  );
-  return {
-    id: "gid://shopify/Product/twist-crawler-preview",
-    handle: TWIST_CRAWLER_HANDLE,
-    title: TC_PREVIEW_PRODUCT.title,
-    description: TC_PREVIEW_PRODUCT.description,
-    vendor: "",
-    seo: { title: null, description: null },
-    images: { nodes: images },
-    cutout: null,
-    videos: null,
-    whereImages: null,
-    giftImage: null,
-    specImages: null,
-    boxImage: null,
-    priceRange: { minVariantPrice: money(TC_PREVIEW_PRODUCT.price) },
-    variants: {
-      nodes: TC_PREVIEW_PRODUCT.colors.map((color, index) => ({
-        id: `gid://shopify/ProductVariant/twist-crawler-preview-${index + 1}`,
-        title: color,
-        sku: null,
-        // "Available" so every button can be tried; the page runs them in test mode.
-        availableForSale: true,
-        price: money(TC_PREVIEW_PRODUCT.price),
-        compareAtPrice: money(TC_PREVIEW_PRODUCT.compareAtPrice),
-        image: null,
-      })),
-    },
-  } as unknown;
-}
 
 /** Same PRODUCT_VIEWED payload a product page publishes, for Shopify analytics and the pixel. */
 function ProductViewedTracker({ product }: { product: LpProduct }) {
@@ -506,7 +472,7 @@ function scrollToBundles(event?: React.MouseEvent) {
 }
 
 export default function ProductPage({ loaderData }: Route.ComponentProps) {
-  const { page, product, reviews, saleActive, choices, preview } = loaderData;
+  const { page, product, reviews, saleActive, choices } = loaderData;
   const isScratch = page === "scratch-board";
   const isTwist = page === "twist-crawler";
   const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
@@ -568,19 +534,19 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   if (isTwist) {
     return (
       <SaleContext.Provider value={saleActive}>
-        {preview ? null : <ProductViewedTracker product={product} />}
+        <ProductViewedTracker product={product} />
         <TwistCrawlerPage
           product={{
             id: product.id,
             handle: product.handle,
             title: product.title,
-            vendor: product.vendor,
+            description: product.description,
+            options: product.options,
             images: product.images.nodes,
             variants: product.variants.nodes,
           }}
           reviews={reviews}
           rating={TC_RATING ?? reviewSummary(reviews)}
-          preview={preview}
         />
       </SaleContext.Provider>
     );

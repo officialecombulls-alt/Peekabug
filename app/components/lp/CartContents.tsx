@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer } from "~/lib/cart-drawer";
 import { shopifyImageUrl } from "~/lib/image";
-import { ADDON_PRODUCT_HANDLE, bundleTiersFor, LP_PRODUCT_HANDLE, RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
+import { ADDON_PRODUCT_HANDLE, bundleTiersFor, LP_PRODUCT_HANDLE, RETURN_DAYS, SHIPPING, TWIST_CRAWLER_HANDLE } from "~/lib/lp-config";
 import { formatMoney, type Money } from "~/lib/money";
 
 import { LP_HOME } from "./LpPage";
@@ -65,6 +65,8 @@ function LineItem({ line, isAddon }: { line: CartLine; isAddon: boolean }) {
         <div className="meta">
           {isAddon ? (
             "Saves photos & videos"
+          ) : line.merchandise?.product?.handle === TWIST_CRAWLER_HANDLE ? (
+            line.merchandise.title
           ) : discounted ? (
             <span className="tag">{percentOff}% OFF</span>
           ) : bundleTiersFor(line.merchandise?.product?.handle).some((tier) => tier.discountPercent > 0) ? (

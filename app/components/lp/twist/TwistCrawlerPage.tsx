@@ -1,26 +1,23 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { BRAND } from "~/lib/brand";
 import { CART_DRAWER_ID, openCartDrawer } from "~/lib/cart-drawer";
-import { useCart } from "~/lib/cart";
+import { useCart, useCartForm } from "~/lib/cart";
 import { shopifyImageUrl } from "~/lib/image";
 import { RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
 import { trackMetaAddToCart } from "~/lib/meta-pixel";
 import { formatMoney } from "~/lib/money";
-import { TC_COLOR_IMAGES, TC_IMAGES, TC_SWATCHES } from "~/lib/twist-crawler";
+import { TC_IMAGES, TC_SWATCHES } from "~/lib/twist-crawler";
 
 import type { LpImage } from "../LpArt";
 import { Logo } from "../Logo";
 import { type Review, type ReviewSummary, Reviews, Stars } from "../Reviews";
-import { useBundleCart } from "../useBundleCart";
 
 /**
  * The Twist Crawler page (/lp/twist-crawler): its own design, colours (`.tc` in
  * twist-crawler.css: warm ivory like the product's living-room photos, navy from
  * the Navy Black model, terracotta buttons) and fonts (Archivo headings, Manrope text).
- *
- * `preview` is true while the store has no product with the page's handle: every
- * button still works, but cart and checkout open a test-mode note instead.
  */
 
 const NAME = "Twist Crawler";
@@ -30,12 +27,21 @@ type Img = NonNullable<LpImage>;
 export type TcVariant = {
   id: string;
   title: string;
+  selectedOptions: { name: string; value: string }[];
   availableForSale: boolean;
   price: Money;
   compareAtPrice?: Money | null;
   image?: LpImage;
 };
-export type TcProduct = { id: string; handle: string; title: string; vendor?: string | null; images: Img[]; variants: TcVariant[] };
+export type TcProduct = {
+  id: string;
+  handle: string;
+  title: string;
+  description: string;
+  options: { name: string; optionValues: { name: string }[] }[];
+  images: Img[];
+  variants: TcVariant[];
+};
 
 /* ----------------------------------------------------------------- helpers */
 
@@ -65,7 +71,7 @@ function scrollToBuy(event?: React.MouseEvent) {
   document.getElementById("buy")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }
 
-const colorOf = (variant: TcVariant) => variant.title.replace(/^Default Title$/, NAME);
+const colorOf = (variant: TcVariant) => variant.selectedOptions.find((option) => option.name === "Color")?.value ?? variant.title;
 const savePercent = (variant: TcVariant) => {
   const was = Number(variant.compareAtPrice?.amount ?? 0);
   const now = Number(variant.price.amount);
@@ -196,11 +202,10 @@ function Gallery({ images, title }: { images: Img[]; title: string }) {
 
 type BuyState = {
   variant: TcVariant;
-  setVariantId: (id: string) => void;
+  setColor: (color: string) => void;
   quantity: number;
   setQuantity: (quantity: number) => void;
-  addToCart: () => void;
-  buyNow: () => void;
+  addProps: { form: string; name: string; value: string };
   busy: boolean;
   error: string | null;
 };
@@ -208,8 +213,10 @@ type BuyState = {
 function BuyBox({ product, rating, state }: { product: TcProduct; rating: ReviewSummary | null; state: BuyState }) {
   const { variant, quantity } = state;
   const save = savePercent(variant);
+  const colors = product.options.find((option) => option.name === "Color")?.optionValues ?? [];
   const [openInfo, setOpenInfo] = useState<string | null>(null);
   const info: Array<[string, React.ReactNode]> = [
+    ...(product.description ? [["Product details", product.description] as [string, string]] : []),
     [
       "What's in the box",
       <ul key="box">
@@ -252,17 +259,17 @@ function BuyBox({ product, rating, state }: { product: TcProduct; rating: Review
         <li><Check />No tools setup, detaches to store</li>
       </ul>
 
-      {product.variants.length > 1 ? (
+      {colors.length > 1 ? (
         <fieldset className="tc-colors">
           <legend>
             Colour: <b>{colorOf(variant)}</b>
           </legend>
           <div>
-            {product.variants.map((option) => (
-              <label key={option.id} className={option.id === variant.id ? "on" : ""} title={option.title}>
-                <input type="radio" name="tc-color" value={option.id} checked={option.id === variant.id} onChange={() => state.setVariantId(option.id)} />
-                <span className="tc-swatch" style={{ background: TC_SWATCHES[option.title] ?? "#9AA0A6" }} />
-                <span className="sr-only">{option.title}</span>
+            {colors.map(({ name }) => (
+              <label key={name} className={name === colorOf(variant) ? "on" : ""} title={name}>
+                <input type="radio" name="tc-color" value={name} checked={name === colorOf(variant)} disabled={state.busy} onChange={() => state.setColor(name)} />
+                <span className="tc-swatch" style={{ background: TC_SWATCHES[name] ?? "#9AA0A6" }} />
+                <span className="sr-only">{name}</span>
               </label>
             ))}
           </div>
@@ -271,20 +278,20 @@ function BuyBox({ product, rating, state }: { product: TcProduct; rating: Review
 
       <div className="tc-qty-row">
         <div className="tc-qty" role="group" aria-label="Quantity">
-          <button type="button" aria-label="One less" onClick={() => state.setQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1}>
+          <button type="button" aria-label="One less" onClick={() => state.setQuantity(Math.max(1, quantity - 1))} disabled={state.busy || quantity <= 1}>
             −
           </button>
           <span aria-live="polite">{quantity}</span>
-          <button type="button" aria-label="One more" onClick={() => state.setQuantity(Math.min(10, quantity + 1))}>
+          <button type="button" aria-label="One more" disabled={state.busy} onClick={() => state.setQuantity(quantity + 1)}>
             +
           </button>
         </div>
-        <button type="button" className="tc-btn tc-btn-dark" id="atc" onClick={state.addToCart} disabled={state.busy || !variant.availableForSale}>
+        <button type="submit" {...state.addProps} className="tc-btn tc-btn-dark" id="atc" disabled={state.busy || !variant.availableForSale}>
           {variant.availableForSale ? (state.busy ? "Adding..." : "Add to cart") : "Sold out"}
         </button>
       </div>
-      <button type="button" className="tc-btn tc-btn-main" onClick={state.buyNow} disabled={state.busy || !variant.availableForSale}>
-        Buy it now
+      <button type="submit" {...state.addProps} data-checkout className="tc-btn tc-btn-main" disabled={state.busy || !variant.availableForSale}>
+        {variant.availableForSale ? "Buy it now" : "Sold out"}
       </button>
       {state.error ? (
         <p className="tc-error" role="alert">
@@ -696,7 +703,7 @@ function Footer() {
   );
 }
 
-function StickyBar({ state, image }: { state: BuyState; image: LpImage }) {
+function StickyBar({ state, image, title }: { state: BuyState; image: LpImage; title: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const target = document.getElementById("atc");
@@ -711,39 +718,16 @@ function StickyBar({ state, image }: { state: BuyState; image: LpImage }) {
       <div className="tc-wrap">
         {image?.url ? <img src={shopifyImageUrl(image.url, { width: 120 })} alt="" width={52} height={52} /> : null}
         <div className="tc-sticky-txt">
-          <b>{NAME}</b>
+          <b>{title}</b>
           <span>
-            {colorOf(variant)} · {formatMoney(Number(variant.price.amount), variant.price.currencyCode)}
+            {colorOf(variant)} · {formatMoney(Number(variant.price.amount) * state.quantity, variant.price.currencyCode)}
           </span>
         </div>
-        <button type="button" className="tc-btn tc-btn-main" onClick={state.addToCart} disabled={state.busy || !variant.availableForSale}>
-          Add to cart
+        <button type="submit" {...state.addProps} className="tc-btn tc-btn-main" disabled={state.busy || !variant.availableForSale}>
+          {variant.availableForSale ? (state.busy ? "Adding..." : "Add to cart") : "Sold out"}
         </button>
       </div>
     </div>
-  );
-}
-
-/** Test mode: what the button would have done, while the product isn't in Shopify yet. */
-function TestNotice({ message, onClose }: { message: string | null; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (message && !dialog.open) dialog.showModal();
-    if (!message && dialog.open) dialog.close();
-  }, [message]);
-  return (
-    <dialog ref={ref} className="tc-test" onClose={onClose} onClick={(event) => event.target === ref.current && onClose()}>
-      <span className="tc-test-tag">Test mode</span>
-      <p>{message}</p>
-      <p className="tc-test-small">
-        Cart and checkout switch on once a product with the handle <code>twist-crawler</code> is in Shopify.
-      </p>
-      <button type="button" className="tc-btn tc-btn-dark" onClick={onClose}>
-        Got it
-      </button>
-    </dialog>
   );
 }
 
@@ -753,59 +737,72 @@ export function TwistCrawlerPage({
   product,
   reviews,
   rating,
-  preview,
   reviewsNotice,
 }: {
   product: TcProduct;
   reviews: Review[];
   rating: ReviewSummary | null;
-  preview: boolean;
   reviewsNotice?: string;
 }) {
-  const [variantId, setVariantId] = useState(() => (product.variants.find((v) => v.availableForSale) ?? product.variants[0]).id);
-  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
+  const [params, setParams] = useSearchParams();
+  const variant = product.variants.find((item) => colorOf(item) === params.get("Color"))
+    ?? product.variants.find((item) => item.availableForSale)
+    ?? product.variants[0];
+  const colorImage = variant.image ?? product.images[0];
+  const images = colorImage ? [colorImage, ...product.images.filter((image) => image.url !== colorImage.url)] : product.images;
   const [quantity, setQuantity] = useState(1);
-  const [notice, setNotice] = useState<string | null>(null);
-  const cart = useBundleCart();
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const checkoutUrl = useCart((state) => state.data.checkoutUrl) as string | null | undefined;
+  const { formProps, register } = useCartForm();
+  const [submission, setSubmission] = useState<{ checkout: boolean; id: string; expected: number } | null>(null);
+  const pending = useCart((cart) => cart.loading || !!cart.pending.cost || !!cart.revalidating);
+  const lines = useCart((cart) => cart.data.lines.nodes);
+  const checkoutUrl = useCart((cart) => cart.data.checkoutUrl);
+  const busy = pending || !!submission;
 
-  const colorImage = TC_COLOR_IMAGES[variant.title] ?? variant.image ?? null;
-  const images = [...(colorImage?.url ? [colorImage as Img] : []), ...product.images.filter((image) => image.url !== colorImage?.url)];
+  // Hydrogen 2026.10 posts the add intent to /api/cart. Only act on confirmed lines,
+  // since the cart count and existing line quantities update optimistically.
+  const form = formProps({
+    beforeSubmit(event) {
+      if (busy || !variant.availableForSale) event.preventDefault();
+    },
+    afterSubmit(event) {
+      const current = lines.find((line) => line.merchandise?.id === variant.id);
+      setError(null);
+      setSubmission({
+        checkout: !!event.nativeEvent.submitter?.hasAttribute("data-checkout"),
+        id: variant.id,
+        expected: (current?.quantity ?? 0) + quantity,
+      });
+    },
+  });
 
-  const put = async (thenCheckout: boolean) => {
-    const label = `${quantity} × ${NAME} (${colorOf(variant)})`;
-    if (preview) {
-      setNotice(thenCheckout ? `${label} would go straight to checkout.` : `${label} would be added to your cart.`);
+  useEffect(() => {
+    if (!submission || pending) return;
+    const line = lines.find((item) => item.merchandise?.id === submission.id && !item.id.startsWith("optimistic:"));
+    setSubmission(null);
+    if (!line || line.quantity < submission.expected) {
+      setError("We couldn’t add the requested quantity. Check your cart and try again.");
       return;
     }
-    setError(null);
-    setBusy(true);
-    try {
-      trackMetaAddToCart({ variantId: variant.id, title: product.title, quantity, value: Number(variant.price.amount) * quantity, currency: variant.price.currencyCode });
-      if (!thenCheckout) openCartDrawer();
-      await cart.setQuantity(
-        { id: variant.id, title: variant.title, price: variant.price, image: colorImage ?? null, product: { id: product.id, title: product.title, handle: product.handle, vendor: product.vendor } },
-        quantity,
-      );
-      if (thenCheckout) {
-        window.location.assign(checkoutUrl || "/checkout");
-        return;
-      }
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
+    trackMetaAddToCart({ variantId: submission.id, title: product.title, quantity, value: Number(variant.price.amount) * quantity, currency: variant.price.currencyCode });
+    if (submission.checkout && checkoutUrl) {
+      window.location.assign(checkoutUrl);
+    } else {
+      openCartDrawer();
     }
-    setBusy(false);
-  };
+  }, [submission, pending, lines, checkoutUrl, product.title, quantity, variant.price]);
 
   const state: BuyState = {
     variant,
-    setVariantId,
+    setColor(color) {
+      const next = new URLSearchParams(params);
+      next.set("Color", color);
+      setParams(next, { replace: true, preventScrollReset: true });
+      setError(null);
+    },
     quantity,
     setQuantity,
-    addToCart: () => void put(false),
-    buyNow: () => void put(true),
+    addProps: { form: "tc-cart-form", ...register("add") },
     busy,
     error,
   };
@@ -813,6 +810,10 @@ export function TwistCrawlerPage({
   return (
     <div className="lp tc">
       <Header />
+      <form id="tc-cart-form" {...form}>
+        <input type="hidden" {...register("merchandiseId", { value: variant.id })} />
+        <input type="hidden" {...register("quantity", { value: quantity })} />
+      </form>
       <main id="main-content" tabIndex={-1}>
         <section className="tc-wrap tc-hero" id="buy">
           <Gallery images={images} title={product.title} />
@@ -834,8 +835,7 @@ export function TwistCrawlerPage({
         <Final />
       </main>
       <Footer />
-      <StickyBar state={state} image={colorImage} />
-      <TestNotice message={notice} onClose={() => setNotice(null)} />
+      <StickyBar state={state} image={colorImage} title={product.title} />
     </div>
   );
 }
