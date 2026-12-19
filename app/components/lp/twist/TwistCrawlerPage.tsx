@@ -9,9 +9,11 @@ import { RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
 import { trackMetaAddToCart } from "~/lib/meta-pixel";
 import { formatMoney } from "~/lib/money";
 import { TC_DEMO, TC_IMAGES, TC_SWATCHES } from "~/lib/twist-crawler";
+import { TC_REVIEWS } from "~/lib/twist-crawler-reviews";
 
 import type { LpImage } from "../LpArt";
 import { Logo } from "../Logo";
+import { RatingLink, Reviews, reviewSummary } from "../Reviews";
 
 /**
  * The Twist Crawler page (/lp/twist-crawler). Layout and theme follow the
@@ -93,6 +95,7 @@ function Header() {
   const links = [
     ["#how", "How it works"],
     ["#compare", "Vs. the gym"],
+    ["#reviews", "Reviews"],
     ["#faq", "FAQ"],
   ];
   return (
@@ -225,7 +228,7 @@ function BuyBox({ product, state }: { product: TcProduct; state: BuyState }) {
   ];
   return (
     <div className="tc-buy">
-      <span className="tc-kicker">Low-impact core &amp; back trainer</span>
+      <RatingLink summary={reviewSummary(TC_REVIEWS)} linked />
       <h1>{product.title}</h1>
       <p className="tc-sub">Kneel, glide and twist your way to a stronger core and a looser lower back. Low impact, 10-20 minutes a day, at home.</p>
 
@@ -916,6 +919,9 @@ export function TwistCrawlerPage({ product }: { product: TcProduct }) {
         <Compare />
         <Research />
         <Specs />
+        <div className="tc-reviews">
+          <Reviews reviews={TC_REVIEWS} productTitle={product.title} eyebrow="Reviews" />
+        </div>
         <Faq />
         <Final />
       </main>
