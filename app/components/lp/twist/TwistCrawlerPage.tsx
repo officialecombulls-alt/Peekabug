@@ -13,7 +13,7 @@ import { TC_REVIEWS } from "~/lib/twist-crawler-reviews";
 
 import type { LpImage } from "../LpArt";
 import { Logo } from "../Logo";
-import { Reviews } from "../Reviews";
+import { RatingLink, Reviews, reviewSummary } from "../Reviews";
 
 /**
  * The Twist Crawler page (/lp/twist-crawler). Layout and theme follow the
@@ -228,7 +228,7 @@ function BuyBox({ product, state }: { product: TcProduct; state: BuyState }) {
   ];
   return (
     <div className="tc-buy">
-      <span className="tc-kicker">Low-impact core &amp; back trainer</span>
+      <RatingLink summary={reviewSummary(TC_REVIEWS)} linked />
       <h1>{product.title}</h1>
       <p className="tc-sub">Kneel, glide and twist your way to a stronger core and a looser lower back. Low impact, 10-20 minutes a day, at home.</p>
 
