@@ -23,12 +23,6 @@ export type Review = {
   reply: string | null;
 };
 
-/** External reviews can be displayed even when their star rating is missing. */
-export type DisplayReview = Omit<Review, "rating"> & {
-  rating: number | null;
-  color?: string;
-};
-
 type ReviewNode = {
   id: string;
   updatedAt: string;
@@ -96,11 +90,10 @@ export function parseReviews(nodes: ReviewNode[]): Review[] {
 
 export type ReviewSummary = { average: number; count: number };
 
-export function reviewSummary(reviews: DisplayReview[]): ReviewSummary | null {
-  const ratings = reviews.flatMap(({ rating }) => rating == null ? [] : [rating]);
-  if (!ratings.length) return null;
-  const average = ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;
-  return { average: Math.round(average * 10) / 10, count: ratings.length };
+export function reviewSummary(reviews: Review[]): ReviewSummary | null {
+  if (!reviews.length) return null;
+  const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
+  return { average: Math.round(average * 10) / 10, count: reviews.length };
 }
 
 const STAR_PATH = "M12 2.6l2.85 5.9 6.45.85-4.72 4.48 1.2 6.42L12 17.1l-5.78 3.15 1.2-6.42L2.7 9.35l6.45-.85z";
@@ -187,11 +180,9 @@ export function Reviews({
   productTitle,
   summary: summaryOverride,
   eyebrow = "Explorer reports",
-  importPreview = false,
   notice,
 }: {
-  reviews: DisplayReview[];
-  importPreview?: boolean;
+  reviews: Review[];
   productTitle: string;
   /** Small label above the heading; pass "" to hide it. */
   eyebrow?: string;
@@ -205,42 +196,34 @@ export function Reviews({
   const [mediaOnly, setMediaOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>("top");
   const [shown, setShown] = useState(PAGE_SIZE);
-  const [page, setPage] = useState(0);
 
   const list = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const filtered = reviews.filter(
       (review) =>
-        (!stars || (review.rating != null && Math.round(review.rating) === stars)) &&
+        (!stars || Math.round(review.rating) === stars) &&
         (!mediaOnly || review.photo?.url) &&
         (!needle || [review.name, review.title ?? "", review.body].some((text) => text.toLowerCase().includes(needle))),
     );
-    const hasPhoto = (review: DisplayReview) => Number(Boolean(review.photo?.url));
+    const hasPhoto = (review: Review) => Number(Boolean(review.photo?.url));
     // Array sort is stable, so ties keep the newest-first order.
-    if (sort === "top") return [...filtered].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || hasPhoto(b) - hasPhoto(a));
-    if (sort === "highest") return [...filtered].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-    if (sort === "lowest") return [...filtered].sort((a, b) => (a.rating ?? 6) - (b.rating ?? 6));
+    if (sort === "top") return [...filtered].sort((a, b) => b.rating - a.rating || hasPhoto(b) - hasPhoto(a));
+    if (sort === "highest") return [...filtered].sort((a, b) => b.rating - a.rating);
+    if (sort === "lowest") return [...filtered].sort((a, b) => a.rating - b.rating);
     if (sort === "media") return [...filtered].sort((a, b) => Number(Boolean(b.photo?.url)) - Number(Boolean(a.photo?.url)));
     return filtered;
   }, [reviews, query, stars, mediaOnly, sort]);
 
   const summary = summaryOverride ?? reviewSummary(reviews);
-  const hasMedia = reviews.some((review) => review.photo?.url);
-  const countLabel = reviews.some((review) => review.rating == null) ? "rating" : "review";
-  const resetPaging = () => {
-    setShown(PAGE_SIZE);
-    setPage(0);
-  };
-  const previewSize = 20;
-  const visible = importPreview ? list.slice(page * previewSize, (page + 1) * previewSize) : list.slice(0, shown);
+  const resetPaging = () => setShown(PAGE_SIZE);
   const filtering = Boolean(query.trim() || stars || mediaOnly);
 
   return (
-    <section className="section bg-cream" id={importPreview ? undefined : "reviews"}>
+    <section className="section bg-cream" id="reviews">
       <div className="wrap">
         <div className="center head head-tight">
           {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
-          <h2>{importPreview ? "Review import preview" : "Customer reviews"}</h2>
+          <h2>Customer reviews</h2>
           {notice ? <p className="rv-notice">{notice}</p> : null}
         </div>
         <div className="rv-sum">
@@ -249,7 +232,7 @@ export function Reviews({
             <Stars rating={summary?.average ?? 0} />
             <small>
               {summary
-                ? `Based on ${summary.count.toLocaleString("en-US")} ${countLabel}${summary.count === 1 ? "" : "s"}`
+                ? `Based on ${summary.count.toLocaleString("en-US")} ${summary.count === 1 ? "review" : "reviews"}`
                 : "No reviews yet"}
             </small>
           </div>
@@ -278,44 +261,30 @@ export function Reviews({
                 ))}
               </select>
             </label>
-            {hasMedia ? (
-              <button
-                type="button"
-                className="rv-field rv-toggle"
-                aria-pressed={mediaOnly}
-                onClick={() => (setMediaOnly((on) => !on), resetPaging())}
-              >
-                With media
-                <i aria-hidden="true" />
-              </button>
-            ) : null}
+            <button
+              type="button"
+              className="rv-field rv-toggle"
+              aria-pressed={mediaOnly}
+              onClick={() => (setMediaOnly((on) => !on), resetPaging())}
+            >
+              With media
+              <i aria-hidden="true" />
+            </button>
           </div>
-          {importPreview && list.length > 0 ? (
-            <label className="rv-sort">
-              {list.length.toLocaleString("en-US")} entries
-              <select aria-label="Review page" value={page} onChange={(event) => setPage(Number(event.target.value))}>
-                {Array.from({ length: Math.ceil(list.length / previewSize) }, (_, index) => (
-                  <option key={index} value={index}>
-                    {index * previewSize + 1}–{Math.min(list.length, (index + 1) * previewSize)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
           <label className="rv-sort">
             Sort by:
             <select value={sort} onChange={(event) => (setSort(event.target.value as SortKey), resetPaging())}>
-              <option value="top">{hasMedia ? "Top rated with photos" : "Top rated"}</option>
+              <option value="top">Top rated with photos</option>
               <option value="recent">Most recent</option>
               <option value="highest">Highest rating</option>
               <option value="lowest">Lowest rating</option>
-              {hasMedia ? <option value="media">With media first</option> : null}
+              <option value="media">With media first</option>
             </select>
           </label>
         </div>
 
         <div className="rv-list">
-          {visible.map((review) => (
+          {list.slice(0, shown).map((review) => (
             <article className="rv" key={review.id}>
               <div className="rv-who">
                 <span className="rv-avatar" aria-hidden="true">
@@ -334,12 +303,10 @@ export function Reviews({
                 </div>
               </div>
               <div className="rv-main">
-                {review.rating != null || review.title ? (
-                  <div className="rv-head">
-                    {review.rating != null ? <Stars rating={review.rating} /> : null}
-                    {review.title ? <h3>{review.title}</h3> : null}
-                  </div>
-                ) : null}
+                <div className="rv-head">
+                  <Stars rating={review.rating} />
+                  {review.title ? <h3>{review.title}</h3> : null}
+                </div>
                 <ReviewText text={review.body} />
                 {review.photo?.url ? (
                   <a className="rv-photo" href={review.photo.url} target="_blank" rel="noreferrer">
@@ -353,7 +320,7 @@ export function Reviews({
                   </a>
                 ) : null}
                 <p className="rv-product">
-                  {review.color ? "Color" : "Product reviewed"}: <b>{review.color ?? productTitle}</b>
+                  Product reviewed: <b>{productTitle}</b>
                 </p>
                 {review.reply ? (
                   <div className="rv-reply">
@@ -385,7 +352,7 @@ export function Reviews({
           ) : null}
         </div>
 
-        {!importPreview && list.length > shown ? (
+        {list.length > shown ? (
           <div className="rv-more">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShown((n) => n + PAGE_SIZE)}>
               Show more reviews
