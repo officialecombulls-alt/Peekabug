@@ -75,7 +75,6 @@ import {
 } from "~/lib/scratch-board-images";
 import { SCRATCH_BOARD_REVIEWS, SCRATCH_REVIEWS_ARE_SAMPLES } from "~/lib/scratch-board-reviews";
 import { productPageMeta } from "~/lib/seo";
-import { TC_REVIEWS } from "~/lib/twist-crawler";
 import { storefrontClientContext } from "~/lib/storefront";
 import type { loader as rootLoader } from "~/root";
 
@@ -87,7 +86,7 @@ import type { Route } from "./+types/lp";
  * a single file and as a list, so either metafield type works in admin.
  */
 const LP_PRODUCT_QUERY = gql(`
-  query SnakeCamProduct($handle: String!, $imageCount: Int!) {
+  query SnakeCamProduct($handle: String!, $imageCount: Int!, $skipReviews: Boolean!) {
     product(handle: $handle) {
       id
       handle
@@ -255,7 +254,7 @@ const LP_PRODUCT_QUERY = gql(`
       }
     }
     # Customer reviews: "Review" metaobject entries in Shopify admin.
-    reviews: metaobjects(type: "review", first: 100) {
+    reviews: metaobjects(type: "review", first: 100) @skip(if: $skipReviews) {
       nodes {
         id
         updatedAt
@@ -364,32 +363,27 @@ export function meta({ data }: Route.MetaArgs) {
     return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, SCRATCH_FALLBACK_DESCRIPTION);
   }
   if (data.page === "twist-crawler") {
-    // Keep third-party reviews out of the store's product review schema.
     return productPageMeta(data.product, [], `/lp/${data.product.handle}`, data.product.description);
   }
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
 }
 
-export async function loader({ context, params, request }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
   const handle = params.handle;
   if (!handle) throw new Response("Not Found", { status: 404 });
 
   const { data, errors } = await context.get(storefrontClientContext).graphql(LP_PRODUCT_QUERY, {
-    variables: { handle, imageCount: handle === TWIST_CRAWLER_HANDLE ? 50 : 10 },
+    variables: { handle, imageCount: handle === TWIST_CRAWLER_HANDLE ? 50 : 10, skipReviews: handle === TWIST_CRAWLER_HANDLE },
   });
   if (errors?.length) console.error(`Product page query failed: ${errors.map((e) => e.message).join("\n")}`);
   if (!data?.product) throw new Response("Not Found", { status: 404 });
   if (handle === TWIST_CRAWLER_HANDLE) {
     if (!data.product.variants.nodes.length) throw new Response("Not Found", { status: 404 });
-    const url = new URL(request.url);
-    const reviewPreview = url.searchParams.get("reviewPreview") === "csv" &&
-      (url.hostname.endsWith(".myshopify.dev") || url.hostname === "localhost" || url.hostname === "127.0.0.1");
     return {
       page: "twist-crawler" as const,
-      reviewPreview,
       choices: [],
       product: data.product,
-      reviews: TC_REVIEWS,
+      reviews: [],
       saleActive: Date.now() < SALE_END,
     };
   }
@@ -531,9 +525,6 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const cutout = refImage(product.cutout?.reference);
   const productShot = cutout ?? product.images.nodes[0] ?? null;
   const videos = fieldVideos(product.videos);
-  /** One rating for the hero line and the reviews summary, so they always match. */
-  const rating = isScratch ? (SCRATCH_RATING ?? reviewSummary(reviews)) : (HERO_RATING ?? reviewSummary(reviews));
-
   if (isTwist) {
     return (
       <SaleContext.Provider value={saleActive}>
@@ -548,13 +539,13 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             images: product.images.nodes,
             variants: product.variants.nodes,
           }}
-          reviews={reviews}
-          reviewPreview={loaderData.reviewPreview}
-          rating={reviewSummary(reviews)}
         />
       </SaleContext.Provider>
     );
   }
+
+  /** One rating for the hero line and the reviews summary, so they always match. */
+  const rating = isScratch ? (SCRATCH_RATING ?? reviewSummary(reviews)) : (HERO_RATING ?? reviewSummary(reviews));
 
   if (isScratch) {
     const productImage = cutout ?? product.images.nodes[0] ?? null;

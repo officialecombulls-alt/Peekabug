@@ -1,5 +1,4 @@
 import type { LpImage } from "~/components/lp/LpArt";
-import type { DisplayReview } from "~/components/lp/Reviews";
 
 /** Shopify Files images for the Twist Crawler marketing sections. */
 const CDN = "https://cdn.shopify.com/s/files/1/0798/9755/9155/files";
@@ -23,50 +22,3 @@ export const TC_SWATCHES: Record<string, string> = {
   "Dark Gray": "#6E7175",
   "Navy Black": "#1F2B4A",
 };
-
-// Supplied reviews, newest first. Only four supplied links specified a
-// star filter. Leave the other two unscored and out of the average.
-function amazonReview(
-  id: string, name: string, date: string, color: string, rating: number | null, title: string | null, body: string,
-): DisplayReview {
-  return {
-    id, name, date, rating, title, body,
-    photo: null,
-    verified: false,
-    reply: null,
-    color,
-  };
-}
-
-export const TC_REVIEWS = [
-  amazonReview(
-    "R3MZ6T8ZZQBQOK", "Elizabeth Hawkins", "2026-12-02", "White", 5,
-    null,
-    "Very easy to put together.",
-  ),
-  amazonReview(
-    "RSGXGAJXXLBB6", "Karen Webster", "2026-12-01", "White", 5,
-    null,
-    "Affordable and easy to put together. It’s also fun to use.",
-  ),
-  amazonReview(
-    "RKRMMYBA8IZKA", "Bob Eidenshink", "2026-11-10", "Cool Black Blue", null,
-    null,
-    "I like the item.",
-  ),
-  amazonReview(
-    "R1ZTP0JMHZXG1W", "Yoojin1028", "2026-11-07", "White", null,
-    "Best choice",
-    "I love it 👍🏻👍🏻",
-  ),
-  amazonReview(
-    "R3LOTOG4TE15XR", "Tamika Only", "2026-10-20", "Grey", 5,
-    "Great purchase",
-    "Super easy to assemble. I wanted to test it out as soon as I finished, and trust me, it’s going to be worth every dollar spent.",
-  ),
-  amazonReview(
-    "R1R4R43VBZ99MW", "Daconda Fontenot", "2026-10-14", "White", 4,
-    "Working on a flat stomach",
-    "I’ve had this thing for three days. I’ve been on it twice a day for seven minutes each time. My stomach is so sore, but I’m sticking with it and I feel progress already. It’s a little flimsy on carpet. I think it’d be much better on a solid floor.",
-  ),
-];

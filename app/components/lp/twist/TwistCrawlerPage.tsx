@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { BRAND } from "~/lib/brand";
@@ -12,7 +12,6 @@ import { TC_IMAGES, TC_SWATCHES } from "~/lib/twist-crawler";
 
 import type { LpImage } from "../LpArt";
 import { Logo } from "../Logo";
-import { type DisplayReview, type ReviewSummary, Reviews, Stars } from "../Reviews";
 
 /**
  * The Twist Crawler page (/lp/twist-crawler). Layout and theme follow the
@@ -22,7 +21,6 @@ import { type DisplayReview, type ReviewSummary, Reviews, Stars } from "../Revie
  */
 
 const NAME = "Twist Crawler";
-const ReviewImportPreview = lazy(() => import("./ReviewImportPreview"));
 
 type Money = { amount: string; currencyCode: string };
 type Img = NonNullable<LpImage>;
@@ -89,13 +87,12 @@ const Check = () => (
 
 /* ------------------------------------------------------------ header */
 
-function Header({ hasReviews }: { hasReviews: boolean }) {
+function Header() {
   const totalQuantity = useCart((state) => state.data.totalQuantity);
   const [open, setOpen] = useState(false);
   const links = [
     ["#how", "How it works"],
     ["#compare", "Vs. the gym"],
-    ...(hasReviews ? [["#reviews", "Reviews"]] : []),
     ["#faq", "FAQ"],
   ];
   return (
@@ -176,9 +173,6 @@ function Gallery({ images, title }: { images: Img[]; title: string }) {
             <button type="button" className="tc-arrow next" aria-label="Next photo" onClick={() => go(1)}>
               ›
             </button>
-            <span className="tc-counter">
-              {active + 1} / {images.length}
-            </span>
           </>
         ) : null}
       </div>
@@ -213,7 +207,7 @@ type BuyState = {
   error: string | null;
 };
 
-function BuyBox({ product, rating, state }: { product: TcProduct; rating: ReviewSummary | null; state: BuyState }) {
+function BuyBox({ product, state }: { product: TcProduct; state: BuyState }) {
   const { variant, quantity } = state;
   const save = savePercent(variant);
   const colors = product.options.find((option) => option.name === "Color")?.optionValues ?? [];
@@ -234,14 +228,6 @@ function BuyBox({ product, rating, state }: { product: TcProduct; rating: Review
   return (
     <div className="tc-buy">
       <span className="tc-kicker">Low-impact core &amp; back trainer</span>
-      {rating ? (
-        <a className="tc-rating" href="#reviews">
-          <Stars rating={rating.average} />
-          <span>
-            <b>{rating.average.toFixed(1)}/5</b> · {rating.count} selected Amazon ratings
-          </span>
-        </a>
-      ) : null}
       <h1>{product.title}</h1>
       <p className="tc-sub">Kneel, glide and twist your way to a stronger core and a looser lower back. Low impact, 10-20 minutes a day, at home.</p>
 
@@ -830,17 +816,7 @@ function StickyBar({ state, image, title }: { state: BuyState; image: LpImage; t
 
 /* ------------------------------------------------------------------ page */
 
-export function TwistCrawlerPage({
-  product,
-  reviews,
-  rating,
-  reviewPreview = false,
-}: {
-  reviewPreview?: boolean;
-  product: TcProduct;
-  reviews: DisplayReview[];
-  rating: ReviewSummary | null;
-}) {
+export function TwistCrawlerPage({ product }: { product: TcProduct }) {
   const [params, setParams] = useSearchParams();
   const variant = product.variants.find((item) => colorOf(item) === params.get("Color"))
     ?? product.variants.find((item) => item.availableForSale)
@@ -906,7 +882,7 @@ export function TwistCrawlerPage({
 
   return (
     <div className="lp tc">
-      <Header hasReviews={reviews.length > 0} />
+      <Header />
       <form id="tc-cart-form" {...form}>
         <input type="hidden" {...register("merchandiseId", { value: variant.id })} />
         <input type="hidden" {...register("quantity", { value: quantity })} />
@@ -914,7 +890,7 @@ export function TwistCrawlerPage({
       <main id="main-content" tabIndex={-1}>
         <section className="tc-wrap tc-hero" id="buy">
           <Gallery images={images} title={product.title} />
-          <BuyBox product={product} rating={reviewPreview ? null : rating} state={state} />
+          <BuyBox product={product} state={state} />
         </section>
         <Stats />
         <Plan />
@@ -925,20 +901,6 @@ export function TwistCrawlerPage({
         <Compare />
         <Research />
         <Specs />
-        {reviewPreview ? (
-          <Suspense fallback={<div id="reviews">Loading review preview…</div>}>
-            <ReviewImportPreview productTitle={product.title} />
-          </Suspense>
-        ) : reviews.length ? (
-          <div className="tc-reviews">
-            <Reviews
-              reviews={reviews}
-              productTitle={product.title}
-              summary={rating}
-              eyebrow="Selected Amazon reviews"
-            />
-          </div>
-        ) : null}
         <Faq />
         <Final />
       </main>
