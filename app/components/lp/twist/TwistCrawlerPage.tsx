@@ -104,6 +104,10 @@ function Header() {
       </div>
       <header className="tc-header">
         <div className="tc-wrap">
+          <button type="button" className="tc-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <span />
+            <span />
+          </button>
           <a className="tc-logo" href="#buy" aria-label={`${BRAND.name} home`}>
             <Logo />
           </a>
@@ -114,29 +118,23 @@ function Header() {
               </a>
             ))}
           </nav>
-          <div className="tc-head-actions">
-            <a
-              className="tc-cart"
-              href="/cart"
-              aria-label={`Open cart, ${totalQuantity} ${totalQuantity === 1 ? "item" : "items"}`}
-              aria-controls={CART_DRAWER_ID}
-              aria-haspopup="dialog"
-              onClick={(event) => {
-                event.preventDefault();
-                openCartDrawer();
-              }}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6 7h13l-1.4 9.1a2 2 0 0 1-2 1.7H9.4a2 2 0 0 1-2-1.7L6 7Z" />
-                <path d="M9 7V6a3 3 0 0 1 6 0v1" />
-              </svg>
-              {totalQuantity ? <span className="tc-count">{totalQuantity}</span> : null}
-            </a>
-            <button type="button" className="tc-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-              <span />
-              <span />
-            </button>
-          </div>
+          <a
+            className="tc-cart"
+            href="/cart"
+            aria-label={`Open cart, ${totalQuantity} ${totalQuantity === 1 ? "item" : "items"}`}
+            aria-controls={CART_DRAWER_ID}
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              event.preventDefault();
+              openCartDrawer();
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 7h13l-1.4 9.1a2 2 0 0 1-2 1.7H9.4a2 2 0 0 1-2-1.7L6 7Z" />
+              <path d="M9 7V6a3 3 0 0 1 6 0v1" />
+            </svg>
+            {totalQuantity ? <span className="tc-count">{totalQuantity}</span> : null}
+          </a>
         </div>
       </header>
     </>
@@ -421,7 +419,7 @@ function Routine() {
             src={TC_DEMO.src}
             poster={shopifyImageUrl(TC_DEMO.poster, { width: 404 })}
             width={404}
-            height={720}
+            height={404}
             autoPlay
             loop
             muted
