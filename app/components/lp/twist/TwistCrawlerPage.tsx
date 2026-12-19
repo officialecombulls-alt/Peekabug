@@ -9,9 +9,11 @@ import { RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
 import { trackMetaAddToCart } from "~/lib/meta-pixel";
 import { formatMoney } from "~/lib/money";
 import { TC_DEMO, TC_IMAGES, TC_SWATCHES } from "~/lib/twist-crawler";
+import { TC_REVIEWS } from "~/lib/twist-crawler-reviews";
 
 import type { LpImage } from "../LpArt";
 import { Logo } from "../Logo";
+import { Reviews } from "../Reviews";
 
 /**
  * The Twist Crawler page (/lp/twist-crawler). Layout and theme follow the
@@ -93,6 +95,7 @@ function Header() {
   const links = [
     ["#how", "How it works"],
     ["#compare", "Vs. the gym"],
+    ["#reviews", "Reviews"],
     ["#faq", "FAQ"],
   ];
   return (
@@ -916,6 +919,9 @@ export function TwistCrawlerPage({ product }: { product: TcProduct }) {
         <Compare />
         <Research />
         <Specs />
+        <div className="tc-reviews">
+          <Reviews reviews={TC_REVIEWS} productTitle={product.title} eyebrow="Reviews" />
+        </div>
         <Faq />
         <Final />
       </main>
