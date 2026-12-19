@@ -8,7 +8,7 @@ import { shopifyImageUrl } from "~/lib/image";
 import { RETURN_DAYS, SHIPPING } from "~/lib/lp-config";
 import { trackMetaAddToCart } from "~/lib/meta-pixel";
 import { formatMoney } from "~/lib/money";
-import { TC_IMAGES, TC_SWATCHES } from "~/lib/twist-crawler";
+import { TC_DEMO, TC_IMAGES, TC_SWATCHES } from "~/lib/twist-crawler";
 
 import type { LpImage } from "../LpArt";
 import { Logo } from "../Logo";
@@ -415,15 +415,32 @@ function Routine() {
           <span className="tc-eyebrow">How it works</span>
           <h2>Your whole routine, in 15 minutes.</h2>
         </div>
-        <ol className="tc-steps">
-          {ROUTINE.map(([title, text], index) => (
-            <li key={title}>
-              <span className="tc-num">0{index + 1}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="tc-routine">
+          <video
+            className="tc-demo"
+            src={TC_DEMO.src}
+            poster={shopifyImageUrl(TC_DEMO.poster, { width: 404 })}
+            width={404}
+            height={720}
+            autoPlay
+            loop
+            muted
+            playsInline
+            disablePictureInPicture
+            disableRemotePlayback
+            inert
+            aria-label="Twist Crawler exercise demonstration"
+          />
+          <ol className="tc-steps">
+            {ROUTINE.map(([title, text], index) => (
+              <li key={title}>
+                <span className="tc-num">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
