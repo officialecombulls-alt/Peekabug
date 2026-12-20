@@ -2,16 +2,14 @@
  * Everything brand-specific in one place. A rebrand is an edit to this file
  * plus new logo files in public/brand/. Never write the brand name, email or
  * domain anywhere else in the code.
- *
- * TODO before launch: set the real contact email and production domain.
  */
 export const BRAND = {
   /** Trading name, as customers see it. Never invent a legal entity name. */
   name: "Kin & Day",
   /** Public contact address (also used in the policies). */
-  email: "hello@example.com",
+  email: "amanbus01@gmail.com",
   /** Production domain without protocol; used for canonical URLs and structured data. */
-  domain: "example.com",
+  domain: "www.kinandday.store",
   /** One-line description for the footer and the Organization structured data. */
   tagline: "Gear for curious kids and the grown-ups who explore with them.",
   /** Wide logo (dark text, for light backgrounds) and its intrinsic size. */

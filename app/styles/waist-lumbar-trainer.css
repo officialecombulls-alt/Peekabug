@@ -4,6 +4,8 @@
  */
 .lp.tc.wl{--lav:#F4F1FA;--lav-2:#E6DFF5;--lav-ink:#5B4B8A}
 
+.wl [id]{scroll-margin-top:84px}
+
 /* section photos keep their slot's shape whatever photo is uploaded */
 .wl .wl-r11 img,.wl .wl-r45 img,.wl .wl-r32 img{width:100%;height:100%;object-fit:cover}
 .wl .wl-r11{aspect-ratio:1}

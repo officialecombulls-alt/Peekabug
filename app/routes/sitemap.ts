@@ -1,7 +1,7 @@
 import { gql } from "@shopify/hydrogen";
 
 import { SITE_URL } from "~/lib/brand";
-import { LP_PRODUCT_HANDLE } from "~/lib/lp-config";
+import { LP_PRODUCT_HANDLE, WAIST_LUMBAR_HANDLE } from "~/lib/lp-config";
 import { storefrontClientContext } from "~/lib/storefront";
 
 import type { Route } from "./+types/sitemap";
@@ -30,7 +30,7 @@ export async function loader({ context }: Route.LoaderArgs) {
     .filter((policy): policy is { handle: string } => Boolean(policy?.handle))
     .map((policy) => `/policies/${policy.handle}`);
 
-  const paths = [`/lp/${LP_PRODUCT_HANDLE}`, "/contact", ...policyPaths];
+  const paths = [`/lp/${LP_PRODUCT_HANDLE}`, `/lp/${WAIST_LUMBAR_HANDLE}`, "/contact", ...policyPaths];
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join("\n")}

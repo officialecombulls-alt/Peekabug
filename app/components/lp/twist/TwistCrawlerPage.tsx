@@ -784,17 +784,21 @@ function Final() {
   );
 }
 
-export function Footer() {
+export function Footer({ children }: { children?: React.ReactNode }) {
   return (
     <footer className="tc-footer">
       <div className="tc-wrap">
         <Logo />
         <nav aria-label="Footer">
-          <a href="/contact">Contact</a>
-          <a href="/policies/shipping-policy">Shipping</a>
-          <a href="/policies/refund-policy">Returns &amp; refunds</a>
-          <a href="/policies/privacy-policy">Privacy</a>
-          <a href="/policies/terms-of-service">Terms</a>
+          {children ?? (
+            <>
+              <a href="/contact">Contact</a>
+              <a href="/policies/shipping-policy">Shipping</a>
+              <a href="/policies/refund-policy">Returns &amp; refunds</a>
+              <a href="/policies/privacy-policy">Privacy</a>
+              <a href="/policies/terms-of-service">Terms</a>
+            </>
+          )}
         </nav>
         <p>
           © {new Date().getFullYear()} {BRAND.name}. Not a medical device. Check with your doctor before starting a new exercise routine.

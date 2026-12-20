@@ -207,7 +207,7 @@ function BuyBox({ product, state }: { product: TcProduct; state: BuyState }) {
         </p>
       ) : null}
 
-      <div className="tc-badges">
+      <div className="tc-badges" id="shipping">
         <span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></svg>
           {SHIPPING.freeShipping ? "Free US shipping" : "Tracked shipping"}
@@ -583,7 +583,7 @@ function Specs({ image, colors }: { image: LpImage; colors: string[] }) {
 
 function Guarantee() {
   return (
-    <section className="tc-section tc-tint">
+    <section className="tc-section tc-tint" id="returns">
       <div className="tc-wrap">
         <div className="tc-guarantee">
           <div className="tc-seal">
@@ -593,8 +593,8 @@ function Guarantee() {
           <div>
             <h2>Try it at home for {RETURN_DAYS} days.</h2>
             <p className="tc-lede">
-              Give it a proper try. If it isn&apos;t right for you, <a href="/contact">contact us</a> within {RETURN_DAYS} days and send it back for a
-              full refund. See our <a href="/policies/refund-policy">refund policy</a> for the details.
+              Give it a proper try. If it isn&apos;t right for you, <a href={`mailto:${BRAND.email}`}>contact us</a> within {RETURN_DAYS} days and send it back for a
+              full refund.
             </p>
           </div>
         </div>
@@ -617,7 +617,7 @@ function Faq({ colors }: { colors: string[] }) {
     ...(colors.length ? [["What colours are available?", `${colors.join(", ")}.`] as [string, string]] : []),
     ["Is it a medical device?", "No. It's for gentle everyday movement, not a treatment. If you have a back condition, an injury or are pregnant, check with your doctor before you start, and stop if any movement hurts."],
     ...(SHIPPING.faqAnswer ? [["How long does shipping take?", SHIPPING.faqAnswer] as [string, string]] : []),
-    ["What is your return policy?", <>You&apos;re covered by our {RETURN_DAYS}-day money-back promise. <a href="/contact">Contact us</a> and we&apos;ll sort out your refund. Full details are in our <a href="/policies/refund-policy">refund policy</a>.</>],
+    ["What is your return policy?", <>You&apos;re covered by our {RETURN_DAYS}-day money-back promise. <a href={`mailto:${BRAND.email}`}>Contact us</a> and we&apos;ll sort out your refund.</>],
   ];
   return (
     <section className="tc-section" id="faq">
@@ -752,7 +752,7 @@ export function WaistLumbarTrainerPage({ product }: { product: TcProduct }) {
           <BuyBox product={product} state={state} />
         </section>
         <Stats />
-        <Demo image={slot("seated")} />
+        <Demo image={slot("demo")} />
         <Sitting image={slot("workBreak")} />
         <Ways images={{ seated: slot("seated"), lyingBack: slot("lyingBack"), floor: slot("floor") }} />
         <Benefits />
@@ -765,7 +765,12 @@ export function WaistLumbarTrainerPage({ product }: { product: TcProduct }) {
         <Faq colors={colors} />
         <Final image={slot("finalCta")} />
       </main>
-      <Footer />
+      <Footer>
+        <a href={`mailto:${BRAND.email}`}>Contact</a>
+        <a href="#shipping">US shipping</a>
+        <a href="#returns">Returns &amp; refunds</a>
+        <a href="/policies/privacy-policy">Privacy</a>
+      </Footer>
       <StickyBar state={state} image={colorImage} title={product.title} />
     </div>
   );

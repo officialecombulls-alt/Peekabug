@@ -6,36 +6,61 @@ import type { LpImage } from "~/components/lp/LpArt";
  * from the Storefront API.
  */
 
-/**
- * Section photos. Each slot is empty until its photo is uploaded to Shopify admin →
- * Content → Files; paste the file's CDN URL, size and alt text here. An empty slot
- * shows the product gallery photo named in `WL_FALLBACK` instead, so the page never
- * has a hole. Every slot is cropped to the ratio in its comment. Example:
- *   seated: { url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-seated-lifestyle.webp?v=…",
- *             width: 1400, height: 1400, altText: "Woman on a sofa resting her ankles in the trainer" },
- */
+/** Dedicated Shopify Files photos, separate from the product gallery. */
 export const WL_IMAGES: Record<WlSlot, LpImage> = {
-  /** 1:1 — demo section and the "On the sofa" tab. */
-  seated: null,
-  /** 4:5 — "Lying on your back" tab. */
-  lyingBack: null,
-  /** 4:5 — "Seated on the floor" tab. */
-  floor: null,
-  /** 4:5 — "Been sitting all day?" */
-  workBreak: null,
-  /** 1:1 — "Designed around the little details." */
-  cradles: null,
-  /** 3:2 — "Make movement part of your day." */
-  evening: null,
-  /** 1:1 — "Folds away when you're done." */
-  folded: null,
-  /** 1:1 — specifications. */
-  handle: null,
-  /** 3:2 — final call to action. */
-  finalCta: null,
+  demo: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-ankle-position.webp?v=1797748558",
+    width: 1200, height: 1200,
+    altText: "Socked ankles resting in the two curved supports of the pale purple rocker",
+  },
+  seated: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-sofa.webp?v=1797748558",
+    width: 1120, height: 1400,
+    altText: "Woman reading on a sofa with her feet supported by the waist rocker",
+  },
+  lyingBack: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-lying-down.webp?v=1797748558",
+    width: 1120, height: 1400,
+    altText: "Woman lying on a rug with her arms at her sides and ankles on the rocker",
+  },
+  floor: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-floor-seated.webp?v=1797748558",
+    width: 1120, height: 1400,
+    altText: "Woman seated on a rug, leaning back on her hands with her legs on the rocker",
+  },
+  workBreak: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-desk-break.webp?v=1797748558",
+    width: 1120, height: 1400,
+    altText: "Woman carrying the folded waist trainer away from her desk by its handle",
+  },
+  cradles: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-latch-detail.webp?v=1797748558",
+    width: 1200, height: 1200,
+    altText: "Close-up of the contoured cradle, side latch and handle opening",
+  },
+  evening: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-evening-routine.webp?v=1797748558",
+    width: 1500, height: 1000,
+    altText: "Man relaxing on a sofa with his ankles supported by the rocker beside a lamp",
+  },
+  folded: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-sofa-storage.webp?v=1797748558",
+    width: 1200, height: 1200,
+    altText: "Folded lavender trainer tucked under the edge of a sofa",
+  },
+  handle: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-front-view.webp?v=1797748558",
+    width: 1200, height: 1200,
+    altText: "Front view of the waist trainer showing the handle, latches and curved base",
+  },
+  finalCta: {
+    url: "https://cdn.shopify.com/s/files/1/0798/9755/9155/files/waist-lumbar-trainer-sunlit-room.webp?v=1797748558",
+    width: 1500, height: 1000,
+    altText: "Pale purple waist rocker on a woven rug beside a sunlit armchair",
+  },
 };
 
-export type WlSlot = "seated" | "lyingBack" | "floor" | "workBreak" | "cradles" | "evening" | "folded" | "handle" | "finalCta";
+export type WlSlot = "demo" | "seated" | "lyingBack" | "floor" | "workBreak" | "cradles" | "evening" | "folded" | "handle" | "finalCta";
 
 /**
  * Product gallery photo (0 = first) shown while a slot is empty. Gallery order in
@@ -43,6 +68,7 @@ export type WlSlot = "seated" | "lyingBack" | "floor" | "workBreak" | "cradles" 
  * 3 lying on a rug, 4 carried by the handle, 5 Red, 6 Milk Coffee.
  */
 export const WL_FALLBACK: Record<WlSlot, number> = {
+  demo: 1,
   seated: 1,
   lyingBack: 3,
   floor: 0,
