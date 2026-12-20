@@ -37,17 +37,21 @@ export const WL_IMAGES: Record<WlSlot, LpImage> = {
 
 export type WlSlot = "seated" | "lyingBack" | "floor" | "workBreak" | "cradles" | "evening" | "folded" | "handle" | "finalCta";
 
-/** Product gallery photo (0 = first) shown while a slot is empty. */
+/**
+ * Product gallery photo (0 = first) shown while a slot is empty. Gallery order in
+ * Shopify on 2026-12-20: 0 product, 1 seated on a sofa, 2 cradle close-up,
+ * 3 lying on a rug, 4 carried by the handle, 5 Red, 6 Milk Coffee.
+ */
 export const WL_FALLBACK: Record<WlSlot, number> = {
-  seated: 0,
-  lyingBack: 1,
-  floor: 3,
-  workBreak: 0,
-  cradles: 1,
-  evening: 2,
-  folded: 5,
-  handle: 5,
-  finalCta: 0,
+  seated: 1,
+  lyingBack: 3,
+  floor: 0,
+  workBreak: 1,
+  cradles: 2,
+  evening: 3,
+  folded: 4,
+  handle: 0,
+  finalCta: 1,
 };
 
 /** Swatch colour per Shopify "Color" value; unknown values get a neutral grey. */
