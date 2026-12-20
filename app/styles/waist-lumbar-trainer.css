@@ -74,3 +74,14 @@
 @media (max-width:360px){
   .wl .wl-benefits,.wl .wl-moments{grid-template-columns:1fr}
 }
+
+/* FlexiHome review summaries */
+.lp.tc.wl .wl-rating{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:14px}
+.wl .wl-rating span:last-child,.wl .wl-reviews a{text-decoration:underline;text-underline-offset:3px}
+.wl .wl-reviews{text-align:center}
+.wl .wl-reviews h2{margin-bottom:12px}
+.wl .wl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px;text-align:left}
+.wl .wl-cards article{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:white;padding:22px;border-radius:18px}
+.wl .wl-cards p{width:100%;margin:0;line-height:1.55}
+.wl .wl-reviews summary{cursor:pointer;width:fit-content;margin:20px auto 0;padding:10px;font-weight:600;color:var(--lav-ink)}
+@media(max-width:680px){.wl .wl-cards{grid-template-columns:1fr}}

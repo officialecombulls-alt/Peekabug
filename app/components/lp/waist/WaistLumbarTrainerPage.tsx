@@ -19,6 +19,7 @@ import {
 
 import type { LpImage } from "../LpArt";
 import { Logo } from "../Logo";
+import { TrainerRating, TrainerReviews } from "./TrainerReviews";
 import { type BuyState, Check, colorOf, Footer, Gallery, Pic, scrollToBuy, StickyBar, type TcProduct, type TcVariant } from "../twist/TwistCrawlerPage";
 
 /**
@@ -144,6 +145,7 @@ function BuyBox({ product, state }: { product: TcProduct; state: BuyState }) {
   return (
     <div className="tc-buy">
       <h1>{product.title}</h1>
+      <TrainerRating />
       <p className="tc-sub">
         A little movement goes a long way. Rest your ankles in the cradles and sway gently side to side, from the sofa, the floor or flat on your
         back. It folds flat when you&apos;re done.
@@ -762,6 +764,7 @@ export function WaistLumbarTrainerPage({ product }: { product: TcProduct }) {
         <Compare />
         <Specs image={slot("handle")} colors={colors} />
         <Guarantee />
+        <TrainerReviews />
         <Faq colors={colors} />
         <Final image={slot("finalCta")} />
       </main>
