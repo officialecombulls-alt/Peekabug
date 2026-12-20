@@ -1,0 +1,74 @@
+/* Waist & Lumbar Trainer page (/lp/waist-lumbar-trainer). Builds on the Twist
+ * Crawler styles (.tc) for the shared Kin & Day look; only this product's extras
+ * live here, all scoped to .wl. Pale lavender echoes the product's colour.
+ */
+.lp.tc.wl{--lav:#F4F1FA;--lav-2:#E6DFF5;--lav-ink:#5B4B8A}
+
+/* section photos keep their slot's shape whatever photo is uploaded */
+.wl .wl-r11 img,.wl .wl-r45 img,.wl .wl-r32 img{width:100%;height:100%;object-fit:cover}
+.wl .wl-r11{aspect-ratio:1}
+.wl .wl-r45{aspect-ratio:4/5}
+.wl .wl-r32{aspect-ratio:3/2}
+.wl .tc-routine .tc-media{max-width:440px;width:100%;margin:auto}
+
+/* soft lavender section */
+.wl .wl-lav{background:var(--lav)}
+.wl .wl-lav .tc-eyebrow{background:#fff;color:var(--lav-ink)}
+.wl .tc-section.wl-lav+.tc-section{border-top:0}
+
+/* colours: sold-out swatches */
+.wl .tc-colors label.wl-out .tc-swatch{opacity:.45;background-image:linear-gradient(135deg,transparent 46%,rgba(26,26,26,.55) 46%,rgba(26,26,26,.55) 54%,transparent 54%)!important}
+.wl .wl-out-note{color:#B42318;font-weight:600}
+
+/* ways to use it */
+.wl .wl-tabs button{padding:0 20px}
+.wl .wl-howto{margin:4px 0 18px;padding-left:22px;display:grid;gap:8px;color:var(--ink);font-size:15.5px}
+.wl .wl-howto li::marker{color:var(--terra);font-weight:800}
+
+/* benefits */
+.wl .wl-benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.wl .wl-benefits>div{background:#fff;border-radius:var(--r);padding:26px 22px}
+.wl .wl-benefits .tc-icon{background:var(--lav);color:var(--lav-ink);margin-bottom:16px}
+.wl .wl-benefits b{display:block;font-size:16.5px;color:var(--navy)}
+.wl .wl-benefits p{margin:6px 0 0;font-size:15px;color:var(--muted);line-height:1.55}
+
+/* everyday moments */
+.wl .wl-wide{max-width:1160px;margin:0 auto}
+.wl .wl-moments{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1160px;margin:18px auto 0}
+.wl .wl-moments>div{background:#fff;border-radius:16px;padding:20px 20px 22px}
+.wl .wl-moments b{display:block;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--terra)}
+.wl .wl-moments p{margin:8px 0 0;font-size:15.5px;color:var(--ink);line-height:1.5}
+
+/* open vs folded */
+.wl .wl-fold{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin-top:26px}
+.wl .wl-fold-arrow{align-self:center}
+.wl .wl-fold>div:not(.wl-fold-arrow){padding:20px;border-radius:16px;background:var(--stone);text-align:center}
+.wl .wl-fold>div.on{background:var(--lav)}
+.wl .wl-fold span{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.wl .wl-fold b{display:block;font-size:32px;font-weight:800;letter-spacing:-.02em;color:var(--navy);margin:4px 0}
+.wl .wl-fold small{font-size:13px;color:var(--muted)}
+.wl .wl-fold-arrow{font-size:22px;color:var(--terra)}
+
+/* guarantee links */
+.wl .tc-guarantee a{color:var(--terra);font-weight:600}
+.wl .tc-guarantee h2{margin:0 0 10px}
+
+@media (max-width:1000px){
+  .wl .wl-benefits,.wl .wl-moments{grid-template-columns:1fr 1fr}
+}
+@media (max-width:700px){
+  .wl .wl-tabs{grid-template-columns:repeat(3,1fr)}
+  .wl .wl-tabs button{padding:0 6px;font-size:13px;line-height:1.2;height:auto;min-height:48px}
+  .wl .wl-benefits{gap:10px}
+  .wl .wl-benefits>div{padding:18px 14px}
+  .wl .wl-benefits b{font-size:15px}
+  .wl .wl-benefits p{font-size:13.5px}
+  .wl .wl-moments{gap:10px}
+  .wl .wl-moments>div{padding:16px 14px}
+  .wl .wl-moments p{font-size:14px}
+  .wl .wl-fold b{font-size:26px}
+  .wl .wl-fold>div:not(.wl-fold-arrow){padding:16px 10px}
+}
+@media (max-width:360px){
+  .wl .wl-benefits,.wl .wl-moments{grid-template-columns:1fr}
+}

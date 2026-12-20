@@ -164,8 +164,20 @@ export const TWIST_CRAWLER_HANDLE = "twist-crawler";
 /** One trainer per order, no bundle discount. */
 export const TC_BUNDLE_TIERS: BundleTier[] = [{ quantity: 1, title: "1 Twist Crawler", subtitle: "", discountPercent: 0 }];
 
+/* ----------------------------------------------------- waist & lumbar trainer */
+
+/** Handle of the Foldable Waist & Lumbar Trainer in Shopify. /lp/waist-lumbar-trainer shows its own page. */
+export const WAIST_LUMBAR_HANDLE = "waist-lumbar-trainer";
+
+/** One trainer per order, no bundle discount. */
+export const WL_BUNDLE_TIERS: BundleTier[] = [{ quantity: 1, title: "1 trainer", subtitle: "", discountPercent: 0 }];
+
+/** Products with their own page and plain one-per-order pricing (no bundle nudges in the cart). */
+export const SINGLE_PRODUCT_PAGES: string[] = [TWIST_CRAWLER_HANDLE, WAIST_LUMBAR_HANDLE];
+
 /** Bundle tiers for a product handle (cart nudges use the line's product). */
 export function bundleTiersFor(handle: string | null | undefined): BundleTier[] {
   if (handle === TWIST_CRAWLER_HANDLE) return TC_BUNDLE_TIERS;
+  if (handle === WAIST_LUMBAR_HANDLE) return WL_BUNDLE_TIERS;
   return SCRATCH_CHOICES.some((choice) => choice.handle === handle) ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
 }

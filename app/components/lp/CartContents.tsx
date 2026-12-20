@@ -4,7 +4,7 @@ import { useLocation } from "react-router";
 import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer } from "~/lib/cart-drawer";
 import { shopifyImageUrl } from "~/lib/image";
-import { ADDON_PRODUCT_HANDLE, bundleTiersFor, LP_PRODUCT_HANDLE, RETURN_DAYS, SHIPPING, TWIST_CRAWLER_HANDLE } from "~/lib/lp-config";
+import { ADDON_PRODUCT_HANDLE, bundleTiersFor, LP_PRODUCT_HANDLE, RETURN_DAYS, SHIPPING, SINGLE_PRODUCT_PAGES, TWIST_CRAWLER_HANDLE, WAIST_LUMBAR_HANDLE } from "~/lib/lp-config";
 import { formatMoney, type Money } from "~/lib/money";
 
 import { LP_HOME } from "./LpPage";
@@ -66,8 +66,8 @@ function LineItem({ line, isAddon }: { line: CartLine; isAddon: boolean }) {
         <div className="meta">
           {isAddon ? (
             "Saves photos & videos"
-          ) : line.merchandise?.product?.handle === TWIST_CRAWLER_HANDLE ? (
-            line.merchandise.title
+          ) : SINGLE_PRODUCT_PAGES.includes(line.merchandise?.product?.handle ?? "") ? (
+            line.merchandise?.title
           ) : discounted ? (
             <span className="tag">{percentOff}% OFF</span>
           ) : bundleTiersFor(line.merchandise?.product?.handle).some((tier) => tier.discountPercent > 0) ? (
@@ -172,7 +172,9 @@ function Upsell({ addon, sdQuantity }: { addon: CartableVariant; sdQuantity: num
 export function CartContents({ addon, inDrawer }: { addon: CartableVariant | null; inDrawer: boolean }) {
   const lines = useCart((state) => state.data.lines.nodes) as CartLine[];
   const loading = useCart((state) => state.loading);
-  const isTwistPage = useLocation().pathname.replace(/\/$/, "") === `/lp/${TWIST_CRAWLER_HANDLE}`;
+  const path = useLocation().pathname.replace(/\/$/, "");
+  const isTwistPage = path === `/lp/${TWIST_CRAWLER_HANDLE}`;
+  const isWaistPage = path === `/lp/${WAIST_LUMBAR_HANDLE}`;
   const cost = useCart((state) => state.data.cost);
   const checkoutUrl = useCart((state) => state.data.checkoutUrl);
   const totalsPending = useCart((state) => state.pending.cost === true || state.revalidating === true);
@@ -215,16 +217,20 @@ export function CartContents({ addon, inDrawer }: { addon: CartableVariant | nul
           <p>
             <b>Your cart is empty</b>
             <br />
-            {isTwistPage ? "Your 15-minute routine starts here." : "Every expedition starts with one camera."}
+            {isWaistPage
+              ? "A few minutes of gentle movement starts here."
+              : isTwistPage
+                ? "Your 15-minute routine starts here."
+                : "Every expedition starts with one camera."}
           </p>
           <a
             className="btn btn-buy"
-            href={isTwistPage ? `/lp/${TWIST_CRAWLER_HANDLE}#buy` : `${LP_HOME}#buy`}
+            href={isWaistPage ? `${path}#buy` : isTwistPage ? `/lp/${TWIST_CRAWLER_HANDLE}#buy` : `${LP_HOME}#buy`}
             onClick={() => {
               if (inDrawer) closeCartDrawer();
             }}
           >
-            {isTwistPage ? "Shop the Twist Crawler" : "Shop the PekkaBug"}
+            {isWaistPage ? "Shop the trainer" : isTwistPage ? "Shop the Twist Crawler" : "Shop the PekkaBug"}
           </a>
         </div>
       </div>

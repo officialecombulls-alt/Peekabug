@@ -47,7 +47,7 @@ export type TcProduct = {
 
 /* ----------------------------------------------------------------- helpers */
 
-function Pic({ image, widths = [480, 800, 1200], sizes = "(max-width: 960px) 100vw, 560px", eager, className }: { image: LpImage; widths?: number[]; sizes?: string; eager?: boolean; className?: string }) {
+export function Pic({ image, widths = [480, 800, 1200], sizes = "(max-width: 960px) 100vw, 560px", eager, className }: { image: LpImage; widths?: number[]; sizes?: string; eager?: boolean; className?: string }) {
   if (!image?.url) return null;
   const usable = image.width ? widths.filter((w) => w <= image.width!) : widths;
   const list = usable.length ? usable : [image.width ?? widths[0]];
@@ -67,13 +67,13 @@ function Pic({ image, widths = [480, 800, 1200], sizes = "(max-width: 960px) 100
   );
 }
 
-function scrollToBuy(event?: React.MouseEvent) {
+export function scrollToBuy(event?: React.MouseEvent) {
   event?.preventDefault();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.getElementById("buy")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }
 
-const colorOf = (variant: TcVariant) => variant.selectedOptions.find((option) => option.name === "Color")?.value ?? variant.title;
+export const colorOf = (variant: TcVariant) => variant.selectedOptions.find((option) => option.name === "Color")?.value ?? variant.title;
 const saveAmount = (variant: TcVariant) => Math.max(0, Number(variant.compareAtPrice?.amount ?? 0) - Number(variant.price.amount));
 const savePercent = (variant: TcVariant) => {
   const was = Number(variant.compareAtPrice?.amount ?? 0);
@@ -81,7 +81,7 @@ const savePercent = (variant: TcVariant) => {
   return was > now ? Math.round((1 - now / was) * 100) : 0;
 };
 
-const Check = () => (
+export const Check = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
@@ -146,7 +146,7 @@ function Header() {
 
 /* ------------------------------------------------------------ gallery */
 
-function Gallery({ images, title }: { images: Img[]; title: string }) {
+export function Gallery({ images, title }: { images: Img[]; title: string }) {
   const [active, setActive] = useState(0);
   const first = images[0]?.url;
   // A new colour puts its own photo first: show it.
@@ -198,7 +198,7 @@ function Gallery({ images, title }: { images: Img[]; title: string }) {
 
 /* ------------------------------------------------------------ buy box */
 
-type BuyState = {
+export type BuyState = {
   variant: TcVariant;
   setColor: (color: string) => void;
   quantity: number;
@@ -784,7 +784,7 @@ function Final() {
   );
 }
 
-function Footer() {
+export function Footer() {
   return (
     <footer className="tc-footer">
       <div className="tc-wrap">
@@ -804,7 +804,7 @@ function Footer() {
   );
 }
 
-function StickyBar({ state, image, title }: { state: BuyState; image: LpImage; title: string }) {
+export function StickyBar({ state, image, title }: { state: BuyState; image: LpImage; title: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const target = document.getElementById("atc");

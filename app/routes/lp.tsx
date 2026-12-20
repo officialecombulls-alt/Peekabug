@@ -27,7 +27,9 @@ import {
   ScratchStickyBar,
 } from "~/components/lp/ScratchBoardSections";
 import { TwistCrawlerPage } from "~/components/lp/twist/TwistCrawlerPage";
+import { WaistLumbarTrainerPage } from "~/components/lp/waist/WaistLumbarTrainerPage";
 import twistCrawlerStylesHref from "~/styles/twist-crawler.css?url";
+import waistLumbarStylesHref from "~/styles/waist-lumbar-trainer.css?url";
 import {
   Benefits,
   Compare,
@@ -55,6 +57,7 @@ import {
   SCRATCH_CHOICES,
   SCRATCH_RATING,
   TWIST_CRAWLER_HANDLE,
+  WAIST_LUMBAR_HANDLE,
 } from "~/lib/lp-config";
 import {
   LP_BOX_IMAGE,
@@ -350,9 +353,12 @@ const FALLBACK_DESCRIPTION =
 const SCRATCH_FALLBACK_DESCRIPTION =
   "A solid wood dog nail scratch board with a hidden pull-out treat box. Your dog scratches the sandpaper top to reach the treats and files their own nails. No clippers, no stress.";
 
-/** The Twist Crawler's own stylesheet; every rule is scoped to `.tc`, so other pages ignore it. */
+/** The Twist Crawler's stylesheet (scoped to `.tc`) and the waist trainer's additions to it (scoped to `.wl`); other pages ignore both. */
 export function links() {
-  return [{ rel: "stylesheet", href: twistCrawlerStylesHref }];
+  return [
+    { rel: "stylesheet", href: twistCrawlerStylesHref },
+    { rel: "stylesheet", href: waistLumbarStylesHref },
+  ];
 }
 
 export function meta({ data }: Route.MetaArgs) {
@@ -362,7 +368,7 @@ export function meta({ data }: Route.MetaArgs) {
     const seoReviews = SCRATCH_REVIEWS_ARE_SAMPLES ? [] : data.reviews;
     return productPageMeta(data.product, seoReviews, `/lp/${data.product.handle}`, SCRATCH_FALLBACK_DESCRIPTION);
   }
-  if (data.page === "twist-crawler") {
+  if (data.page === "twist-crawler" || data.page === "waist-lumbar-trainer") {
     return productPageMeta(data.product, [], `/lp/${data.product.handle}`, data.product.description);
   }
   return productPageMeta(data.product, data.reviews, `/lp/${data.product.handle}`, FALLBACK_DESCRIPTION);
@@ -373,7 +379,11 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   if (!handle) throw new Response("Not Found", { status: 404 });
 
   const { data, errors } = await context.get(storefrontClientContext).graphql(LP_PRODUCT_QUERY, {
-    variables: { handle, imageCount: handle === TWIST_CRAWLER_HANDLE ? 50 : 10, skipReviews: handle === TWIST_CRAWLER_HANDLE },
+    variables: {
+      handle,
+      imageCount: handle === TWIST_CRAWLER_HANDLE ? 50 : handle === WAIST_LUMBAR_HANDLE ? 20 : 10,
+      skipReviews: handle === TWIST_CRAWLER_HANDLE || handle === WAIST_LUMBAR_HANDLE,
+    },
   });
   if (errors?.length) console.error(`Product page query failed: ${errors.map((e) => e.message).join("\n")}`);
   if (!data?.product) throw new Response("Not Found", { status: 404 });
@@ -381,6 +391,16 @@ export async function loader({ context, params }: Route.LoaderArgs) {
     if (!data.product.variants.nodes.length) throw new Response("Not Found", { status: 404 });
     return {
       page: "twist-crawler" as const,
+      choices: [],
+      product: data.product,
+      reviews: [],
+      saleActive: Date.now() < SALE_END,
+    };
+  }
+  if (handle === WAIST_LUMBAR_HANDLE) {
+    if (!data.product.variants.nodes.length) throw new Response("Not Found", { status: 404 });
+    return {
+      page: "waist-lumbar-trainer" as const,
       choices: [],
       product: data.product,
       reviews: [],
@@ -472,10 +492,11 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const { page, product, reviews, saleActive, choices } = loaderData;
   const isScratch = page === "scratch-board";
   const isTwist = page === "twist-crawler";
+  const isWaist = page === "waist-lumbar-trainer";
   const tiers = isScratch ? SCRATCH_BUNDLE_TIERS : BUNDLE_TIERS;
   // The microSD add-on belongs to the PekkaBug only.
   const rootAddon = useRouteLoaderData<typeof rootLoader>("root")?.addon ?? null;
-  const addon = isScratch || isTwist ? null : rootAddon;
+  const addon = isScratch || isTwist || isWaist ? null : rootAddon;
 
   // Scratch board page: the product picked in "Choose your board" drives the gallery, headline and cart.
   const [chosen, setChosen] = useState(product.handle);
@@ -504,7 +525,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
 
   const offers = useMemo(() => (variant ? bundleOffers(tiers, variant) : []), [tiers, variant?.id, variant?.price.amount, variant?.compareAtPrice?.amount]);
   // No bundle savings on the scratch board page: a compare-at saving isn't a bundle saving.
-  const maxSave = isScratch || isTwist ? null : maxSavePercent(offers);
+  const maxSave = isScratch || isTwist || isWaist ? null : maxSavePercent(offers);
   const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
   const [addonChecked, setAddonChecked] = useState(false);
   const selected = offers.find((offer) => offer.quantity === quantity) ?? offers[0];
@@ -525,11 +546,12 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
   const cutout = refImage(product.cutout?.reference);
   const productShot = cutout ?? product.images.nodes[0] ?? null;
   const videos = fieldVideos(product.videos);
-  if (isTwist) {
+  if (isTwist || isWaist) {
+    const Page = isWaist ? WaistLumbarTrainerPage : TwistCrawlerPage;
     return (
       <SaleContext.Provider value={saleActive}>
         <ProductViewedTracker product={product} />
-        <TwistCrawlerPage
+        <Page
           product={{
             id: product.id,
             handle: product.handle,
